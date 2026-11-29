@@ -1,0 +1,19 @@
+name: Mejora o nueva orden
+description: Proponer una mejora de un modelo, una orden nueva o un cambio de interfaz
+labels: [mejora]
+body:
+  - type: textarea
+    id: problema
+    attributes: {label: ¿Qué problema resuelve?}
+    validations: {required: true}
+  - type: textarea
+    id: propuesta
+    attributes: {label: Propuesta, description: Método, referencias y cómo se validaría.}
+    validations: {required: true}
+  - type: checkboxes
+    id: aporte
+    attributes:
+      label: Participación
+      options:
+        - label: Puedo implementarla (con ayuda si hace falta)
+        - label: Puedo aportar datos para validarla

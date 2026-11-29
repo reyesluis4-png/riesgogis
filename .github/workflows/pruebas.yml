@@ -1,0 +1,62 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Pruebas en cada push y pull request. Ninguna prueba usa internet.
+name: Pruebas
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  nucleo:
+    name: Núcleo (GDAL, sin QGIS)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dependencias
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq python3-gdal python3-numpy python3-pytest
+      - name: Pruebas del núcleo
+        run: python3 -m pytest -q --ignore=tests/qgis
+
+  qgis:
+    name: QGIS ${{ matrix.etiqueta }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - etiqueta: "3.34 (mínima probada)"
+            imagen: qgis/qgis:release-3_34
+          - etiqueta: "última versión"
+            imagen: qgis/qgis:latest
+    container:
+      image: ${{ matrix.imagen }}
+      env:
+        QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v4
+      - name: pytest
+        run: |
+          python3 -m pip install --quiet --break-system-packages pytest || python3 -m pip install --quiet pytest
+          python3 -m pytest -q
+
+  estilo:
+    name: Estilo (ruff)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pipx run ruff check riesgogis tests --select E9,F63,F7,F82,F401
+
+  paquete:
+    name: Paquete instalable
+    runs-on: ubuntu-24.04
+    needs: [nucleo]
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/empaquetar.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: riesgogis-zip
+          path: dist/*.zip

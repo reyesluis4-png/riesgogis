@@ -1,0 +1,75 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Órdenes ejecutadas desde Processing: carga de capas, orden en el panel y frente animable."""
+import json
+import os
+
+import pytest
+
+from sinteticos import AOI, EPSG_UTM, X0, Y0, focos_csv
+
+pytestmark = pytest.mark.qgis
+
+
+def _cargar(alg, ctx, fb, res):
+    from processing.gui.Postprocessing import handleAlgorithmResults
+    from qgis.core import QgsProject
+    try:
+        handleAlgorithmResults(alg, ctx, fb, False, res)
+    except TypeError:
+        handleAlgorithmResults(alg, ctx, fb)
+    return [n.name() for n in QgsProject.instance().layerTreeRoot().findLayers()]
+
+
+def _contexto(proyecto):
+    from qgis.core import QgsProcessingContext, QgsProcessingFeedback
+    ctx = QgsProcessingContext()
+    ctx.setProject(proyecto)
+    return ctx, QgsProcessingFeedback()
+
+
+def test_tsunami_con_poblacion(base, proyecto, tmp_path):
+    from qgis.core import QgsApplication
+    alg = QgsApplication.processingRegistry().createAlgorithmById("riesgogis:tsunami_cota")
+    ctx, fb = _contexto(proyecto)
+    res, ok = alg.run({"EXTENT": f"{AOI[0]},{AOI[2]},{AOI[1]},{AOI[3]} [EPSG:4326]", "IN_dem": f"{base}/dem.tif",
+                       "IN_exposicion": f"{base}/edificios.gpkg|layername=edificios",
+                       "IN_poblacion": f"{base}/manzanas.gpkg", "OMITIR_oficial": True, "RES": 30,
+                       "OUTPUT": str(tmp_path / "ts")}, ctx, fb)
+    assert ok
+    assert json.loads(res["RESUMEN"])["poblacion_expuesta"]
+    nombres = _cargar(alg, ctx, fb, res)
+    assert nombres and nombres[-1] == "Elevación", nombres
+
+
+def test_propagacion_reinicio_y_frente_animable(fuego, proyecto, tmp_path):
+    from qgis.core import (QgsApplication, QgsDateTimeRange, QgsFeatureRequest, QgsVectorLayer,
+                           QgsVectorLayerTemporalContext)
+    from qgis.PyQt.QtCore import QDate, QDateTime, QTime
+    csv = focos_csv(str(tmp_path))
+    uri = "file:///" + csv.lstrip("/") + "?delimiter=,&xField=longitude&yField=latitude&crs=EPSG:4326"
+    capa = QgsVectorLayer(uri, "focos FIRMS", "delimitedtext")
+    assert capa.isValid() and capa.featureCount() == 19
+    proyecto.addMapLayer(capa)
+    lo0, la0, lo1, la1 = fuego["aoi"]
+    alg = QgsApplication.processingRegistry().createAlgorithmById("riesgogis:propagacion_incendio")
+    ctx, fb = _contexto(proyecto)
+    res, ok = alg.run({"EXTENT": f"{lo0},{lo1},{la0},{la1} [EPSG:4326]", "IN_dem": f"{fuego['dir']}/dem.tif",
+                       "IN_vegetacion": f"{fuego['dir']}/conaf.gpkg", "OPT_meteo_modo": "historico",
+                       "OSMJSON_meteo": f"{fuego['dir']}/meteo.json", "OMITIR_exposicion": True,
+                       "IN_focos": capa.id(), "P_reinicio": "2024-02-02 15:00", "P_duracion_h": 3,
+                       "P_paso_animacion_min": 30, "RES": 30, "OUTPUT": str(tmp_path / "f")}, ctx, fb)
+    assert ok
+    r = json.loads(res["RESUMEN"])
+    assert r["reinicio"]["focos"] == 16 and r["validacion_focos"][0]["alcanzados_pct"] == 100.0
+    nombres = [n for n in _cargar(alg, ctx, fb, res) if n != "focos FIRMS"]
+    assert nombres[0] == "Focos de calor satelitales (FIRMS)" and nombres[-1] == "Elevación", nombres
+    capas = {l.name(): l for l in proyecto.mapLayers().values()}
+    fr = capas["Avance del fuego (animable)"]
+    assert fr.temporalProperties().isActive()
+    t = QDateTime(QDate(2024, 2, 2), QTime(16, 0, 0))
+    filtro = fr.temporalProperties().createFilterString(QgsVectorLayerTemporalContext(),
+                                                        QgsDateTimeRange(t, t.addSecs(1800), True, False))
+    vis = len(list(fr.getFeatures(QgsFeatureRequest().setFilterExpression(filtro))))
+    assert 0 < vis < fr.featureCount(), "un cuadro de la animación debe mostrar solo una foto del frente"
+    assert os.path.exists(tmp_path / "f" / "reporte.md")
+    assert EPSG_UTM and X0 and Y0

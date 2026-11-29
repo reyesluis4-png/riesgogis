@@ -1,0 +1,21 @@
+name: Error
+description: Algo no funciona como debería
+labels: [error]
+body:
+  - type: textarea
+    id: que
+    attributes: {label: ¿Qué pasó?, description: Qué hizo, qué esperaba y qué obtuvo.}
+    validations: {required: true}
+  - type: input
+    id: version
+    attributes: {label: Versión de RiesgoGIS y de QGIS, placeholder: "RiesgoGIS 0.7.0 · QGIS 3.40.2 · Windows 11"}
+    validations: {required: true}
+  - type: input
+    id: orden
+    attributes: {label: Orden usada, placeholder: "Propagación de incendio (Kitral, viento horario)"}
+  - type: textarea
+    id: reporte
+    attributes:
+      label: Mensaje de error y reporte
+      description: Pegue el registro del cuadro de Processing y adjunte el reporte.md de la ejecución (trae parámetros y fuentes).
+      render: text

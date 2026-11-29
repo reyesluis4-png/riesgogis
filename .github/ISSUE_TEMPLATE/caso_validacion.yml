@@ -1,0 +1,23 @@
+name: Caso de validación
+description: Un evento real con datos observados para contrastar un modelo
+labels: [validación, se buscan aportes]
+body:
+  - type: input
+    id: evento
+    attributes: {label: Evento, placeholder: "Incendio Las Tablas, 2-feb-2024"}
+    validations: {required: true}
+  - type: dropdown
+    id: modulo
+    attributes:
+      label: Módulo
+      options: [Incendios forestales, Tsunamis, Aluviones e inundaciones, Análisis integrado y respuesta]
+    validations: {required: true}
+  - type: textarea
+    id: datos
+    attributes:
+      label: Datos observados disponibles
+      description: Qué se observó (perímetros por hora, mancha de inundación, tiempos), quién lo produjo, formato y licencia. Enlace si es público.
+    validations: {required: true}
+  - type: textarea
+    id: comparacion
+    attributes: {label: Resultado de RiesgoGIS (si ya lo corrió), description: Adjunte el reporte.md y la comparación.}
