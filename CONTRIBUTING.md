@@ -19,7 +19,7 @@ SIG, hidrología, incendios, programación y docencia. No hace falta programar p
 RiesgoGIS no tiene dependencias fuera de QGIS: usa GDAL, numpy y, en `qgis_proc`, PyQGIS.
 
 ```bash
-git clone https://github.com/vectorgeoespacial/riesgogis.git
+git clone https://github.com/reyesluis4-png/riesgogis.git
 cd riesgogis
 python3 -m pip install pytest          # en el Python que trae QGIS (OSGeo4W Shell en Windows)
 python3 -m pytest -q                   # todo: núcleo y QGIS

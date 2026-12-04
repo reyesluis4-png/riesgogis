@@ -2,7 +2,7 @@
 
 **Análisis de amenazas naturales y exposición de la población para QGIS, con datos abiertos de Chile.**
 
-[![Pruebas](https://github.com/vectorgeoespacial/riesgogis/actions/workflows/pruebas.yml/badge.svg)](https://github.com/vectorgeoespacial/riesgogis/actions/workflows/pruebas.yml)
+[![Pruebas](https://github.com/reyesluis4-png/riesgogis/actions/workflows/pruebas.yml/badge.svg)](https://github.com/reyesluis4-png/riesgogis/actions/workflows/pruebas.yml)
 [![Licencia: GPL v3+](https://img.shields.io/badge/licencia-GPL--3.0--or--later-blue.svg)](LICENSE)
 ![QGIS 3.22–4.x](https://img.shields.io/badge/QGIS-3.22%E2%80%934.x-589632.svg)
 ![Estado: experimental](https://img.shields.io/badge/estado-experimental-orange.svg)
@@ -39,7 +39,7 @@ El manual de uso está en [`riesgogis/README.md`](riesgogis/README.md) y el est�
 
 ## Instalar
 
-1. Descargue `riesgogis_<versión>.zip` desde [Releases](https://github.com/vectorgeoespacial/riesgogis/releases).
+1. Descargue `riesgogis_<versión>.zip` desde [Releases](https://github.com/reyesluis4-png/riesgogis/releases).
 2. QGIS → *Complementos → Administrar e instalar complementos → Instalar a partir de ZIP*.
 3. Active *Mostrar complementos experimentales* si QGIS lo pide.
 
@@ -69,10 +69,10 @@ RiesgoGIS es software libre y busca aportes, especialmente:
 
 Lea [CONTRIBUTING.md](CONTRIBUTING.md), la [hoja de ruta](ROADMAP.md) y el
 [código de conducta](CODE_OF_CONDUCT.md). Los temas marcados como *buen primer aporte* en
-[Issues](https://github.com/vectorgeoespacial/riesgogis/issues) son un buen punto de partida.
+[Issues](https://github.com/reyesluis4-png/riesgogis/issues) son un buen punto de partida.
 
 ```bash
-git clone https://github.com/vectorgeoespacial/riesgogis.git
+git clone https://github.com/reyesluis4-png/riesgogis.git
 cd riesgogis
 python3 -m pytest -q          # con el Python de QGIS; las pruebas de tests/qgis se omiten sin PyQGIS
 ```
@@ -88,4 +88,4 @@ python3 -m pytest -q          # con el Python de QGIS; las pruebas de tests/qgis
 Si usa RiesgoGIS en un trabajo, cítelo así:
 
 > Reyes Zuñiga, L. y colaboradores (2026). *RiesgoGIS: análisis de amenazas naturales y exposición para QGIS*
-> (versión 0.7.0) [software]. https://github.com/vectorgeoespacial/riesgogis
+> (versión 0.7.0) [software]. https://github.com/reyesluis4-png/riesgogis
