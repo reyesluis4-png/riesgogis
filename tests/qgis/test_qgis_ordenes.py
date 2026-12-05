@@ -10,13 +10,18 @@ from sinteticos import AOI, EPSG_UTM, X0, Y0, focos_csv
 pytestmark = pytest.mark.qgis
 
 
-def _cargar(alg, ctx, fb, res):
-    from processing.gui.Postprocessing import handleAlgorithmResults
-    from qgis.core import QgsProject
-    try:
-        handleAlgorithmResults(alg, ctx, fb, False, res)
-    except TypeError:
-        handleAlgorithmResults(alg, ctx, fb)
+def _cargar(alg, ctx, fb, res, params=None):
+    """Carga los resultados en el proyecto como lo hace el diálogo de Processing."""
+    from qgis.core import QgsApplication, QgsProject
+    reg = QgsApplication.processingRegistry()
+    if hasattr(reg, "handleAlgorithmResults"):          # QGIS 4.x en desarrollo: carga hecha en C++
+        reg.handleAlgorithmResults(alg, ctx, params or {}, fb)
+    else:                                               # QGIS 3.x y 4.0: módulo de Python
+        from processing.gui.Postprocessing import handleAlgorithmResults
+        try:
+            handleAlgorithmResults(alg, ctx, fb, False, res)
+        except TypeError:
+            handleAlgorithmResults(alg, ctx, fb)
     return [n.name() for n in QgsProject.instance().layerTreeRoot().findLayers()]
 
 
