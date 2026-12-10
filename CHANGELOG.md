@@ -5,6 +5,13 @@ Formato: una sección por versión, la más reciente arriba. Mantenga en sincron
 
 ## Sin publicar
 
+- Nueva orden «Cuencas aportantes a puntos críticos» (Aluviones e inundaciones): delimita lo que drena hacia
+  cada colegio, centro de salud, cuartel o punto que indique el usuario, con ajuste al cauce cercano, área,
+  desnivel, índice de Melton, pendiente media y fracción quemada (con dNBR). Por defecto usa el equipamiento
+  crítico de OpenStreetMap (nueva fuente `osm_equipamiento`). Funciona desde QGIS 3.22.
+- La hidrología D8 de RiesgoGIS se compara en las pruebas con los algoritmos nativos de QGIS 4.4
+  (`native:flowdirection` y `native:upslopeareafromlayer`): mismas direcciones y misma cuenca aportante.
+  Integración continua ampliada a QGIS 4.4.
 - Proyecto publicado como software libre bajo GPL-3.0-or-later: licencia, encabezados SPDX, aviso de terceros
   (NOTICE.md), guía de colaboración, código de conducta, hoja de ruta y plantillas de GitHub.
 - Batería de pruebas con pytest (61 pruebas, sin red, datos sintéticos) e integración continua con QGIS 3.34

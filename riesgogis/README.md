@@ -14,7 +14,7 @@ Base del producto construida a partir del piloto de aluvión Viña del Mar / Qui
 |---|---|
 | Incendios forestales | Interfaz urbano-forestal (CONAF) · Propagación de incendio (Kitral, viento horario) · Condiciones meteorológicas y vegetación (pronóstico) |
 | Tsunamis | Susceptibilidad (cota y distancia a la costa) · Evacuación peatonal (animación) |
-| Aluviones e inundaciones | Aluvión post-incendio (USGS M1 + Melton) · Pronóstico de aluvión (hora a hora) · Inundación fluvial (HAND) · Inundación observada con radar (Sentinel-1) |
+| Aluviones e inundaciones | Aluvión post-incendio (USGS M1 + Melton) · Pronóstico de aluvión (hora a hora) · Inundación fluvial (HAND) · Cuencas aportantes a puntos críticos · Inundación observada con radar (Sentinel-1) |
 | Análisis integrado y respuesta | Resumen multiamenaza por manzana · Tiempo de respuesta de emergencia |
 | (utilidades) | Separar capas de un GeoPackage · Estándar de datos y ayuda · Acerca de RiesgoGIS |
 
@@ -27,6 +27,7 @@ No requiere instalar nada con pip: usa solo GDAL y numpy, que vienen con QGIS (Q
 |---|---|---|
 | Aluvión post-incendio | Probabilidad USGS M1 por quebrada + Melton + zona de impacto; compara con el mapa oficial | DEM (Copernicus), dNBR (Sentinel-2), exposición, lagos (OSM), remoción en masa (SERNAGEOMIN) |
 | Inundación fluvial (HAND) | Clases por altura sobre el cauce; la zona oficial prevalece | DEM, zona inundable (SERNAGEOMIN), lagos (OSM), exposición |
+| Cuencas aportantes a puntos críticos | Lo que drena hacia cada punto: área, desnivel, Melton, pendiente, % quemado | DEM, puntos críticos (OSM o propios), dNBR opcional, lagos (OSM) |
 | Tsunami (cota) | Bañera conectada al mar por franjas de cota; la carta oficial prevalece | DEM, carta de inundación SHOA (BCN), exposición |
 | Incendio en interfaz urbano-forestal | Combustible × pendiente × exposición solar; edificios a 30/100/400 m; validación con cicatriz | DEM, catastro CONAF (IDE Minagri), exposición, dNBR opcional |
 | Propagación de incendio con viento (Kitral) | Desde un punto de ignición y una hora: avance hora a hora con el modelo Kitral (combustibles desde el catastro CONAF), viento, humedad, temperatura y pendiente; frente animable, hora de llegada a cada edificio y manzana; calibración opcional contra una cicatriz dNBR | DEM, catastro CONAF, meteorología Open-Meteo, exposición, manzanas, cicatriz opcional |

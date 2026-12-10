@@ -16,6 +16,7 @@ CUBIERTOS = {
     "incendio_interfaz": "test_nucleo", "condiciones_72h": "test_pronostico", "aluvion_pronostico": "test_pronostico",
     "inundacion_observada": "test_radar", "propagacion_incendio": "test_fuego", "evacuacion_tsunami": "test_evacuacion",
     "multiamenaza_manzanas": "test_resumen", "respuesta_emergencia": "test_resumen",
+    "cuencas_puntos": "test_cuencas",
 }
 
 

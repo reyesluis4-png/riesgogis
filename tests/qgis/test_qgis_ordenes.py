@@ -78,3 +78,22 @@ def test_propagacion_reinicio_y_frente_animable(fuego, proyecto, tmp_path):
     assert 0 < vis < fr.featureCount(), "un cuadro de la animación debe mostrar solo una foto del frente"
     assert os.path.exists(tmp_path / "f" / "reporte.md")
     assert EPSG_UTM and X0 and Y0
+
+
+def test_cuencas_puntos_criticos(proyecto, tmp_path):
+    from qgis.core import QgsApplication
+    from test_cuencas import AOI_V, _valle
+    _valle(tmp_path)
+    alg = QgsApplication.processingRegistry().createAlgorithmById("riesgogis:cuencas_puntos")
+    ctx, fb = _contexto(proyecto)
+    res, ok = alg.run({"EXTENT": f"{AOI_V[0]},{AOI_V[2]},{AOI_V[1]},{AOI_V[3]} [EPSG:4326]",
+                       "IN_dem": str(tmp_path / "valle.tif"),
+                       "IN_puntos": str(tmp_path / "puntos.gpkg|layername=puntos"),
+                       "OMITIR_agua": True, "P_radio_ajuste_m": 90, "P_area_min_km2": 0.2, "RES": 30,
+                       "OUTPUT": str(tmp_path / "cu")}, ctx, fb)
+    assert ok
+    assert json.loads(res["RESUMEN"])["con_cuenca"] == 1
+    nombres = _cargar(alg, ctx, fb, res)
+    assert "Cuencas aportantes a puntos críticos" in nombres, nombres
+    capa = next(c for c in proyecto.mapLayers().values() if c.name() == "Cuencas aportantes a puntos críticos")
+    assert capa.renderer().classAttribute() == "clase_melton"

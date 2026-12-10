@@ -203,3 +203,58 @@ class RedHidrica:
     def melton(self):
         with np.errstate(invalid="ignore", divide="ignore"):
             return (self.hmax - self.dem.ravel()) / np.sqrt(self.area_m2)
+
+
+# ------------------------------------------------------------ cuencas aportantes a puntos
+
+def ajustar_a_cauce(area_m2, forma, idx, radio_celdas, valido=None):
+    """Mueve la salida `idx` a la celda de mayor área aportante dentro de un círculo de
+    `radio_celdas` (ajuste de punto de desagüe, «pour point snapping»). Así un colegio
+    a la orilla de una quebrada toma la cuenca de la quebrada y no la de su ladera."""
+    h, w = forma
+    r, c = divmod(int(idx), w)
+    R = int(max(radio_celdas, 0))
+    if R == 0:
+        return int(idx)
+    r0, r1, c0, c1 = max(r - R, 0), min(r + R + 1, h), max(c - R, 0), min(c + R + 1, w)
+    yy, xx = np.mgrid[r0:r1, c0:c1]
+    disco = (yy - r) ** 2 + (xx - c) ** 2 <= R * R
+    sub = area_m2.reshape(h, w)[r0:r1, c0:c1].astype("float64")
+    if valido is not None:
+        disco &= valido.reshape(h, w)[r0:r1, c0:c1]
+    sub = np.where(disco, np.nan_to_num(sub, nan=-1.0), -1.0)
+    k = int(np.argmax(sub))
+    if sub.flat[k] < 0:
+        return int(idx)
+    rr, cc = divmod(k, c1 - c0)
+    return (r0 + rr) * w + (c0 + cc)
+
+
+class AguasArriba:
+    """Índice inverso de la red D8 (de cada celda a las que le entregan agua), para
+    recorrer la cuenca aportante de cualquier celda sin volver a acumular toda la grilla."""
+
+    def __init__(self, abajo):
+        abajo = np.asarray(abajo)
+        n = abajo.size
+        src = np.nonzero(abajo >= 0)[0]
+        dst = abajo[src]
+        orden = np.argsort(dst, kind="stable")
+        self.hijos = src[orden]
+        self.n_hijos = np.bincount(dst, minlength=n)
+        self.ptr = np.concatenate([[0], np.cumsum(self.n_hijos)])
+
+    def cuenca(self, salida):
+        """Índices planos de todas las celdas que drenan a `salida` (incluida)."""
+        partes = [np.array([salida], dtype=np.int64)]
+        frente = partes[0]
+        while frente.size:
+            cant = self.n_hijos[frente]
+            tot = int(cant.sum())
+            if tot == 0:
+                break
+            ini = np.repeat(self.ptr[frente], cant)
+            desfase = np.arange(tot) - np.repeat(np.cumsum(cant) - cant, cant)
+            frente = self.hijos[ini + desfase]
+            partes.append(frente)
+        return np.concatenate(partes)

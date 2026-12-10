@@ -30,7 +30,7 @@ def registrar(cls):
     return cls
 
 
-from . import aluvion, inundacion, tsunami, incendio, pronostico, observacion, evacuacion, propagacion, multiamenaza, respuesta  # noqa: E402,F401
+from . import aluvion, inundacion, tsunami, incendio, pronostico, observacion, evacuacion, propagacion, multiamenaza, respuesta, cuencas  # noqa: E402,F401
 
 # población por manzana (Censo 2024) como insumo opcional de todas las órdenes con zonas de impacto
 from ..poblacion import insumo as _insumo_poblacion  # noqa: E402

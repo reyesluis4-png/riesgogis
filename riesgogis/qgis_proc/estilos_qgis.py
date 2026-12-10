@@ -281,6 +281,20 @@ def estilizar_capa(layer, nombre, motor):
         else:
             s = QgsLineSymbol.createSimple({"color": "#2563eb", "width": "0.4"})
             layer.setRenderer(QgsSingleSymbolRenderer(s))
+    elif nombre == "cuencas_aportantes":
+        from qgis.core import QgsFillSymbol
+        cats = []
+        for valor, color in (("Flujo de detritos", "185,28,28"), ("Crecida con detritos", "249,115,22"),
+                             ("Crecida (agua)", "37,99,235"), ("Sin dato", "120,113,108")):
+            cats.append(QgsRendererCategory(valor, QgsFillSymbol.createSimple(
+                {"color": color + ",45", "outline_color": color + ",255", "outline_width": "0.5"}), valor))
+        layer.setRenderer(QgsCategorizedSymbolRenderer("clase_melton", cats))
+    elif nombre == "salidas_ajustadas":
+        cats = [QgsRendererCategory(v, QgsMarkerSymbol.createSimple(
+            {"name": "circle", "color": c, "outline_color": "#ffffff", "size": "3"}), etq)
+            for v, c, etq in (("ok", "#dc2626", "Con cuenca"), ("sin_cauce", "#a8a29e", "Sin cauce cercano"),
+                              ("sin_dato", "#57534e", "Sin dato de elevación"))]
+        layer.setRenderer(QgsCategorizedSymbolRenderer("estado", cats))
     elif nombre == "exposicion":
         s = QgsMarkerSymbol.createSimple({"name": "circle", "color": "#dc2626",
                                           "outline_color": "#ffffff", "size": "2"})

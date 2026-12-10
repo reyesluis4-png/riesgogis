@@ -29,6 +29,8 @@ jobs:
         include:
           - etiqueta: "3.34 (mínima probada)"
             imagen: qgis/qgis:release-3_34
+          - etiqueta: "4.4 (hidrología nativa)"
+            imagen: qgis/qgis:release-4_4
           - etiqueta: "última versión"
             imagen: qgis/qgis:latest
     container:

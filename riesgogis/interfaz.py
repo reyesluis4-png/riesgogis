@@ -23,6 +23,7 @@ MODULOS = [
         ("aluvion_postincendio", "aluvion_postincendio.svg", "Aluvión post-incendio (USGS M1 + Melton)"),
         ("aluvion_pronostico", "aluvion_pronostico.svg", "Pronóstico de aluvión post-incendio (hora a hora)"),
         ("inundacion_hand", "inundacion_hand.svg", "Inundación fluvial (HAND)"),
+        ("cuencas_puntos", "cuencas_puntos.svg", "Cuencas aportantes a puntos críticos"),
         ("inundacion_observada", "inundacion_radar.svg", "Inundación observada con radar (Sentinel-1)"),
     ]),
     ("Análisis integrado y respuesta", "resumen_multiamenaza.svg", [

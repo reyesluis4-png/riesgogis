@@ -107,3 +107,7 @@ ESTILOS["validacion_fuego"] = (qml_raster, dict(items=[(1, "#16a34a", "Simulado 
                                                        (2, "#f59e0b", "Solo simulado"),
                                                        (3, "#7c3aed", "Solo quemado (real)")],
                                                 tipo="EXACT", opacidad=0.75))
+ESTILOS["puntos_aguas_abajo"] = (qml_raster, dict(items=[(1, "#bfdbfe", "1 punto"), (2, "#60a5fa", "2 puntos"),
+                                                         (4, "#2563eb", "3–4 puntos"),
+                                                         (65535, "#1e3a8a", "5 o más puntos")],
+                                                  tipo="DISCRETE", opacidad=0.6))

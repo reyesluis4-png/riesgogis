@@ -184,6 +184,21 @@ def osm_exposicion(ctx, nombre, insumo, archivo_json=None, **_):
     return Capa(meta, ruta=ruta, capa="exposicion")
 
 
+@adaptador("osm_equipamiento", "vector",
+           "OpenStreetMap: equipamiento crítico (colegios, salud, bomberos, policía)", remoto=True)
+def osm_equipamiento(ctx, nombre, insumo, archivo_json=None, **_):
+    osm, url = overpass(ctx, q_exposicion(ctx.aoi_ll, edificios=False), archivo_json,
+                        "osm_equipamiento.json")
+    ruta = os.path.join(ctx.carpeta_insumos, f"{nombre}_osm.gpkg")
+    n = osm_a_gpkg(osm, ruta)
+    ctx.log(f"  {n} equipamientos OSM")
+    meta = Metadato(nombre=nombre, categoria="exposicion", tipo="vector",
+                    titulo="Equipamiento crítico (OSM)", fuente="OpenStreetMap contributors",
+                    url=url, fecha_dato="actual", licencia="ODbL 1.0", confianza="media",
+                    descripcion="Colegios, jardines, salud, bomberos, policía y asistencia social")
+    return Capa(meta, ruta=ruta if n else None, capa="exposicion")
+
+
 @adaptador("osm_agua", "vector", "OpenStreetMap: lagos, embalses y lagunas", remoto=True)
 def osm_agua(ctx, nombre, insumo, archivo_json=None, **_):
     osm, url = overpass(ctx, q_agua(ctx.aoi_ll), archivo_json, "osm_agua.json")
