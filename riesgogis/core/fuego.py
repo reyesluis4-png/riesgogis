@@ -349,3 +349,44 @@ def clima_horario(met, inicio, horas):
                         rafaga=float(np.nanmean(D["wind_gusts_10m"][:, k])) if "wind_gusts_10m" in D else None,
                         dir_desde=float((math.degrees(math.atan2(u, w)) + 360) % 360)))
     return out
+
+
+def _derivada(t, eje, paso):
+    """Derivada centrada de `t` a lo largo de `eje`, con diferencia hacia un lado donde un
+    vecino falta (borde del área quemada) y NaN donde faltan los dos."""
+    a = np.full_like(t, np.nan)
+    b = np.full_like(t, np.nan)
+    sl = [slice(None)] * 2
+    s0, s1 = list(sl), list(sl)
+    s0[eje], s1[eje] = slice(1, None), slice(None, -1)
+    a[tuple(s1)] = t[tuple(s0)]            # vecino siguiente
+    b[tuple(s0)] = t[tuple(s1)]            # vecino anterior
+    centro = (a - b) / (2 * paso)
+    adelante = (a - t) / paso
+    atras = (t - b) / paso
+    return np.where(np.isfinite(centro), centro, np.where(np.isfinite(adelante), adelante, atras))
+
+
+def direccion_avance(t, res, ros=None):
+    """Dirección y rapidez de avance del fuego a partir de la hora de llegada `t` (min).
+
+    El frente avanza en la dirección del gradiente de `t` (de llegadas tempranas a tardías).
+    Devuelve (este, norte, rapidez): componentes en m/min con norte positivo hacia arriba,
+    listas para una representación de campo vectorial. NaN fuera del área quemada.
+
+    La rapidez es la del frente en dirección normal, 1/|∇t|. Si se entrega `ros` (velocidad
+    del paso del modelo, medida a lo largo del rayo desde la ignición, nunca menor que la
+    normal) se usa como tope, para evitar valores enormes donde t es casi plano (ignición)."""
+    t = np.where(np.isfinite(t), t, np.nan).astype("float64")
+    dx = _derivada(t, 1, res)                 # min/m hacia el este (columnas)
+    dy = -_derivada(t, 0, res)                # min/m hacia el norte (las filas crecen al sur)
+    g = np.hypot(dx, dy)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        ok = np.isfinite(g) & (g > 0)
+        rapidez = np.where(ok, 1.0 / g, np.nan)
+        if ros is not None:
+            rapidez = np.where(np.isfinite(ros) & (ros > 0), np.minimum(rapidez, ros), rapidez)
+        rapidez = np.where(np.isfinite(t), rapidez, np.nan)
+        este = np.where(ok, dx / g * rapidez, np.nan)
+        norte = np.where(ok, dy / g * rapidez, np.nan)
+    return este, norte, rapidez

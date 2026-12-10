@@ -139,17 +139,22 @@ _DT = {"float32": gdal.GDT_Float32, "uint8": gdal.GDT_Byte, "int32": gdal.GDT_In
 
 def escribir_tif(ruta, arr, grilla, nodata=float("nan"), dtype="float32", descripcion=""):
     os.makedirs(os.path.dirname(os.path.abspath(ruta)), exist_ok=True)
+    """`arr` 2D (una banda) o 3D (bandas, filas, columnas); `descripcion` texto o lista por banda."""
+    arr = np.asarray(arr)
+    capas = arr if arr.ndim == 3 else arr[None]
+    descs = descripcion if isinstance(descripcion, (list, tuple)) else [descripcion] * len(capas)
     drv = gdal.GetDriverByName("GTiff")
-    ds = drv.Create(ruta, grilla.ancho, grilla.alto, 1, _DT[dtype],
-                    options=["COMPRESS=DEFLATE", "TILED=YES"])
+    ds = drv.Create(ruta, grilla.ancho, grilla.alto, len(capas), _DT[dtype],
+                    options=["COMPRESS=DEFLATE", "TILED=YES"] + (["INTERLEAVE=BAND"] if len(capas) > 1 else []))
     ds.SetGeoTransform(grilla.geotransform)
     ds.SetProjection(grilla.wkt)
-    b = ds.GetRasterBand(1)
-    if nodata is not None:
-        b.SetNoDataValue(float(nodata))
-    if descripcion:
-        b.SetDescription(descripcion)
-    b.WriteArray(np.asarray(arr).astype(dtype))
+    for k, (banda, desc) in enumerate(zip(capas, descs), start=1):
+        b = ds.GetRasterBand(k)
+        if nodata is not None:
+            b.SetNoDataValue(float(nodata))
+        if desc:
+            b.SetDescription(desc)
+        b.WriteArray(banda.astype(dtype))
     ds.FlushCache()
     ds = None
     return ruta

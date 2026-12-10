@@ -125,6 +125,37 @@ def _cauces_aluvion(layer):
     layer.setRenderer(QgsGraduatedSymbolRenderer(campo, rangos))
 
 
+# rásters de dos componentes (este, norte) que se dibujan como flechas en QGIS 4.4 o superior
+CAMPOS_VECTORIALES = {"avance_fuego": "#7f1d1d"}
+
+
+def campo_vectorial(layer, color, banda_x=1, banda_y=2):
+    """Flechas con QgsRasterVectorFieldRenderer (QGIS 4.4+). Devuelve False si no existe,
+    y la capa queda con el estilo de respaldo de su .qml."""
+    import qgis.core as qc
+    R = getattr(qc, "QgsRasterVectorFieldRenderer", None)
+    if R is None:
+        return False
+    try:
+        from qgis.PyQt.QtGui import QColor
+        r = R(layer.dataProvider())
+        r.setSourceMode(qc.Qgis.RasterVectorFieldSourceMode.CartesianComponents)
+        r.setXBand(banda_x)
+        r.setYBand(banda_y)
+        s = r.settings()
+        s.setSymbology(qc.Qgis.VectorFieldSymbology.Arrows)
+        s.setColor(QColor(color))
+        s.setLineWidth(0.35)
+        s.setOnUserDefinedGrid(True)           # una flecha cada 18 px, a cualquier escala
+        s.setUserGridCellWidth(18)
+        s.setUserGridCellHeight(18)
+        r.setSettings(s)
+        layer.setRenderer(r)
+        return True
+    except Exception:                          # API distinta en una versión futura: queda el respaldo
+        return False
+
+
 def estilizar_capa(layer, nombre, motor):
     import os
     from qgis.core import QgsRasterLayer
@@ -132,6 +163,8 @@ def estilizar_capa(layer, nombre, motor):
         qml = os.path.splitext(layer.source())[0] + ".qml"
         if os.path.exists(qml):
             layer.loadNamedStyle(qml)
+        if nombre in CAMPOS_VECTORIALES:
+            campo_vectorial(layer, CAMPOS_VECTORIALES[nombre])
         layer.triggerRepaint()
         return
     campos = [f.name() for f in layer.fields()]

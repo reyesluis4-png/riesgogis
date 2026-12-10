@@ -46,7 +46,7 @@ def _correr(alg_id, params):
     return gdal.Open(res["OUTPUT"]).ReadAsArray()
 
 
-def test_direccion_d8_igual_a_qgis(qgis_app, tmp_path):
+def test_direccion_d8_igual_a_qgis(qgis_app, tmp_path, evidencia):
     _nativo(qgis_app, "native:flowdirection")
     z = _dem()
     h, w = z.shape
@@ -64,11 +64,14 @@ def test_direccion_d8_igual_a_qgis(qgis_app, tmp_path):
                 esperado = -1
             comparadas += 1
             distintas += int(nuestra[r, c] != esperado)
+    evidencia("hidrologia_direccion_d8.json", dict(
+        prueba="Dirección de flujo D8: RiesgoGIS (numpy) vs native:flowdirection",
+        grilla=f"{h}x{w} celdas de {RES:g} m", celdas_comparadas=comparadas, celdas_distintas=distintas))
     assert comparadas == (h - 2) * (w - 2)
     assert distintas == 0, f"{distintas} de {comparadas} celdas con distinta dirección"
 
 
-def test_cuenca_aportante_igual_a_qgis(qgis_app, tmp_path):
+def test_cuenca_aportante_igual_a_qgis(qgis_app, tmp_path, evidencia):
     _nativo(qgis_app, "native:upslopeareafromlayer")
     z = _dem()
     h, w = z.shape
@@ -91,6 +94,11 @@ def test_cuenca_aportante_igual_a_qgis(qgis_app, tmp_path):
     m_rg = m_rg.reshape(h, w)
     interior = np.zeros((h, w), bool)
     interior[1:-1, 1:-1] = True
+    evidencia("hidrologia_cuenca_aportante.json", dict(
+        prueba="Cuenca aportante D8: RiesgoGIS vs native:upslopeareafromlayer (METHOD=0)",
+        grilla=f"{h}x{w} celdas de {RES:g} m", celdas_cuenca_qgis=int(m_qgis.sum()),
+        celdas_cuenca_riesgogis=int((m_rg & interior).sum()),
+        celdas_distintas_interior=int(((m_qgis != m_rg) & interior).sum())))
     assert m_qgis.sum() > 0.4 * h * w, "la quebrada debería drenar buena parte del valle"
     dif = (m_qgis != m_rg) & interior
     assert dif.sum() == 0, f"{dif.sum()} celdas difieren de {m_qgis.sum()} en la cuenca de QGIS"

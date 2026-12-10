@@ -37,3 +37,25 @@ def proyecto(qgis_app):
     p.clear()
 
 
+
+
+@pytest.fixture
+def evidencia():
+    """Carpeta de evidencias (variable RIESGOGIS_EVIDENCIA, la usa la integración continua) o None.
+    Devuelve una función guardar(nombre, datos_dict | bytes_png | QImage)."""
+    import json
+    carpeta = os.environ.get("RIESGOGIS_EVIDENCIA")
+
+    def guardar(nombre, datos):
+        if not carpeta:
+            return None
+        os.makedirs(carpeta, exist_ok=True)
+        ruta = os.path.join(carpeta, nombre)
+        if isinstance(datos, dict):
+            datos = dict(datos, qgis=qgis_core.Qgis.version())
+            with open(ruta, "w", encoding="utf-8") as f:
+                json.dump(datos, f, ensure_ascii=False, indent=2)
+        else:
+            datos.save(ruta)
+        return ruta
+    return guardar

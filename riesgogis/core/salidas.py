@@ -29,10 +29,13 @@ class Salida:
 
     # -------------------------------------------------------------- raster
     def raster(self, nombre, arr, titulo, unidad="", estilo=None, dtype="float32",
-               nodata=float("nan"), descripcion="", categoria="resultado", confianza="media"):
+               nodata=float("nan"), descripcion="", categoria="resultado", confianza="media", bandas=None):
+        """`arr` 2D, o 3D (bandas, filas, columnas) con `bandas` = nombre de cada banda."""
         g = self.ctx.grilla
         ruta = os.path.join(self.ctx.carpeta, f"{nombre}.tif")
-        escribir_tif(ruta, np.asarray(arr).reshape(g.forma), g, nodata, dtype, titulo)
+        arr = np.asarray(arr)
+        arr = arr.reshape((-1,) + g.forma) if arr.ndim == 3 else arr.reshape(g.forma)
+        escribir_tif(ruta, arr, g, nodata, dtype, bandas or titulo)
         if estilo:
             escribir_qml(ruta, estilo)
         meta = Metadato(nombre=nombre, categoria=categoria, tipo="raster", titulo=titulo,

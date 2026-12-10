@@ -30,7 +30,7 @@ No requiere instalar nada con pip: usa solo GDAL y numpy, que vienen con QGIS (Q
 | Cuencas aportantes a puntos críticos | Lo que drena hacia cada punto: área, desnivel, Melton, pendiente, % quemado | DEM, puntos críticos (OSM o propios), dNBR opcional, lagos (OSM) |
 | Tsunami (cota) | Bañera conectada al mar por franjas de cota; la carta oficial prevalece | DEM, carta de inundación SHOA (BCN), exposición |
 | Incendio en interfaz urbano-forestal | Combustible × pendiente × exposición solar; edificios a 30/100/400 m; validación con cicatriz | DEM, catastro CONAF (IDE Minagri), exposición, dNBR opcional |
-| Propagación de incendio con viento (Kitral) | Desde un punto de ignición y una hora: avance hora a hora con el modelo Kitral (combustibles desde el catastro CONAF), viento, humedad, temperatura y pendiente; frente animable, hora de llegada a cada edificio y manzana; calibración opcional contra una cicatriz dNBR | DEM, catastro CONAF, meteorología Open-Meteo, exposición, manzanas, cicatriz opcional |
+| Propagación de incendio con viento (Kitral) | Desde un punto de ignición y una hora: avance hora a hora con el modelo Kitral (combustibles desde el catastro CONAF), viento, humedad, temperatura y pendiente; frente animable, dirección de avance con flechas (QGIS 4.4+), hora de llegada a cada edificio y manzana; calibración opcional contra una cicatriz dNBR | DEM, catastro CONAF, meteorología Open-Meteo, exposición, manzanas, cicatriz opcional |
 
 **Propagación Kitral:** coeficientes y ecuaciones del modelo Kitral según su implementación en
 Cell2Fire-W de Fire2a (Universidad de Chile, GPL-3), reescritas en Python (no se copia código).

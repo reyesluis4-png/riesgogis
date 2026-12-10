@@ -15,14 +15,14 @@ def _hex_a_rgba(c, alfa=255):
     return f"{int(c[0:2], 16)},{int(c[2:4], 16)},{int(c[4:6], 16)},{alfa}"
 
 
-def qml_raster(items, tipo="INTERPOLATED", opacidad=1.0):
+def qml_raster(items, tipo="INTERPOLATED", opacidad=1.0, banda=1):
     """items: lista de (valor, '#rrggbb', etiqueta). tipo: INTERPOLATED | EXACT | DISCRETE."""
     vmin, vmax = items[0][0], items[-1][0]
     filas = "\n".join(
         f'          <item alpha="255" value="{v}" label={quoteattr(str(l))} color="{c}"/>'
         for v, c, l in items)
     return (_CAB +
-            f'  <rasterrenderer type="singlebandpseudocolor" band="1" opacity="{opacidad}" '
+            f'  <rasterrenderer type="singlebandpseudocolor" band="{banda}" opacity="{opacidad}" '
             f'alphaBand="-1" classificationMin="{vmin}" classificationMax="{vmax}" nodataColor="">\n'
             '    <rastershader>\n'
             f'      <colorrampshader colorRampType="{tipo}" classificationMode="1" clip="0" '
@@ -111,3 +111,5 @@ ESTILOS["puntos_aguas_abajo"] = (qml_raster, dict(items=[(1, "#bfdbfe", "1 punto
                                                          (4, "#2563eb", "3–4 puntos"),
                                                          (65535, "#1e3a8a", "5 o más puntos")],
                                                   tipo="DISCRETE", opacidad=0.6))
+# respaldo para QGIS < 4.4 (sin representación de campo vectorial): velocidad en la banda 3
+ESTILOS["avance_fuego"] = (qml_raster, dict(items=ESTILOS["velocidad_fuego"][1]["items"], banda=3))

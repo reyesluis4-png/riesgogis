@@ -37,12 +37,26 @@ jobs:
       image: ${{ matrix.imagen }}
       env:
         QT_QPA_PLATFORM: offscreen
+        RIESGOGIS_EVIDENCIA: evidencia
     steps:
       - uses: actions/checkout@v4
       - name: pytest
         run: |
           python3 -m pip install --quiet --break-system-packages pytest || python3 -m pip install --quiet pytest
-          python3 -m pytest -q
+          mkdir -p evidencia
+          python3 -m pytest -q -rs --junitxml=evidencia/resultados_pytest.xml 2>&1 | tee evidencia/salida_pytest.txt
+          exit ${PIPESTATUS[0]}
+        shell: bash
+      - name: Resumen de evidencias
+        if: always()
+        shell: bash
+        run: python3 scripts/resumen_evidencia.py evidencia >> "$GITHUB_STEP_SUMMARY"
+      - name: Guardar evidencias
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidencia-qgis-${{ strategy.job-index }}
+          path: evidencia/
 
   estilo:
     name: Estilo (ruff)

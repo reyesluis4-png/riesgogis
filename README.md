@@ -57,6 +57,13 @@ Los modelos se validan contra eventos reales y los resultados se publican aunque
 - **Inundación observada con radar** (Licantén, junio de 2023): detecta 6,2 km² inundados con la pasada
   Sentinel-1 del 26 de junio, 2–3 días después del máximo.
 
+Además, las piezas de cálculo se verifican contra soluciones exactas y contra QGIS
+([docs/validacion](docs/validacion/README.md)):
+
+- **Dirección de avance del fuego:** error mediano de 1,5–2,3° contra la solución exacta del modelo.
+- **Hidrología D8:** dirección de flujo y cuenca aportante comparadas celda a celda con los algoritmos
+  nativos de QGIS 4.4 en cada ejecución de la integración continua.
+
 Los detalles están en los reportes de validación de cada versión (sección *Releases*).
 
 ## Colaborar

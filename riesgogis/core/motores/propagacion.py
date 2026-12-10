@@ -15,7 +15,7 @@ from osgeo import gdal, ogr, osr
 from . import Motor, registrar
 from ..contexto import Insumo
 from ..focos import (leer_focos, mascara_focos, validar_por_pasada, validar_conjunto, llegada_en_focos, a_local)
-from ..fuego import (KITRAL, URBANO, NOMBRE_NC, COD, kitral_de_conaf,
+from ..fuego import (direccion_avance, KITRAL, URBANO, NOMBRE_NC, COD, kitral_de_conaf,
                      clima_horario, propagar, humedad_fino)
 from ..grilla import rasterizar
 from ..modelo import Parametro, Resultado
@@ -368,6 +368,13 @@ class PropagacionIncendio(Motor):
                              area_determinista_ha=round(float(quem.sum() * ha)))
         salida.raster("velocidad_fuego", np.where(quem, ros, np.nan), "Velocidad de propagación al llegar",
                       "m/min", "velocidad_fuego")
+        este, norte, rapidez = direccion_avance(np.where(quem, t, np.nan), g.res, np.where(quem, ros, np.nan))
+        salida.raster("avance_fuego", np.stack([este, norte, rapidez]), "Dirección de avance del fuego",
+                      "m/min", "avance_fuego", bandas=["Componente este (m/min)", "Componente norte (m/min)",
+                                                       "Velocidad del frente (m/min)"],
+                      descripcion="Gradiente de la hora de llegada: dirección normal al frente y su velocidad "
+                                  "(1/|∇t|). En QGIS 4.4 o superior se dibuja con flechas (bandas 1 y 2); "
+                                  "en versiones anteriores, la velocidad (banda 3)")
         paso = int(P["paso_animacion_min"])
         clase = np.where(quem, np.ceil(np.maximum(t, 1e-6) / paso), 0).astype("int32")
         regs = []

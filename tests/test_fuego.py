@@ -86,6 +86,14 @@ def test_orden_completa_y_calibracion(fuego, tmp_path):
     fil, col = np.unravel_index(np.argmin(np.where(np.isfinite(t), t, np.inf)), t.shape)
     assert np.nanmin(t) == 0 and np.nanmin(t[fil - 20:fil - 18, col]) < np.nanmin(t[fil + 18:fil + 20, col])
     assert ogr.Open(f"{tmp_path}/r1/resultados.gpkg").GetLayerByName("frente_fuego").GetFeatureCount() >= 4
+    av = gdal.Open(f"{tmp_path}/r1/avance_fuego.tif")
+    assert av.RasterCount == 3 and av.GetRasterBand(3).GetDescription().startswith("Velocidad")
+    este, norte, vel = av.ReadAsArray()
+    m = np.isfinite(norte)
+    assert m.sum() > 0.9 * np.isfinite(t).sum()
+    assert (norte[fil - 10:fil - 4, col] > 0).all(), "al norte de la ignición el frente avanza hacia el norte"
+    assert (norte[fil + 4:fil + 10, col] < 0).all(), "al sur, el fuego en retroceso avanza hacia el sur"
+    assert np.allclose(np.hypot(este[m], norte[m]), vel[m], rtol=1e-4)
     # cicatriz sintética = lo simulado a 2 h: la calibración debe elegir factor ~1 y viento medio
     src = gdal.Open(f"{tmp_path}/r1/llegada_fuego.tif")
     cic = raster(f"{tmp_path}/cicatriz.tif", np.where(np.isfinite(t) & (t <= 120), 0.5, 0.0), src.GetGeoTransform(),
@@ -143,3 +151,33 @@ def test_sin_ignicion_ni_reinicio(fuego, tmp_path):
         ejecutar("propagacion_incendio", fuego["aoi"], str(tmp_path), res=30, fuentes=fuego["fuentes"],
                  params={"duracion_h": 1}, **silencio)
     assert os.path.isdir(tmp_path)
+
+
+@pytest.mark.parametrize("v,desde,med_max,p95_max", [(0, 180, 4, 9), (20, 180, 4, 10), (40, 225, 4, 14)])
+def test_direccion_avance_contra_solucion_exacta(v, desde, med_max, p95_max):
+    """Combustible y terreno homogéneos: el frente es una elipse con foco en la ignición y la
+    dirección de avance exacta es r̂ − e·û (e: excentricidad, û: hacia donde sopla el viento)."""
+    import math
+    from riesgogis.core.fuego import direccion_avance
+    n, res = 121, 30.0
+    c0 = n // 2
+    clima = [dict(hr=30, temp=28, v=v, dir_desde=desde)] * 30
+    t, ros = propagar(np.full((n, n), 0.004), np.zeros((n, n)), res, [(c0, c0)], clima, 1e9)
+    e = float(excentricidad(v)[0])
+    h = math.radians((desde + 180) % 360)
+    yy, xx = np.mgrid[0:n, 0:n]
+    ex, no = (xx - c0) * res, -(yy - c0) * res
+    r = np.hypot(ex, no)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        gx, gy = ex / r - e * math.sin(h), no / r - e * math.cos(h)
+    este, norte, rap = direccion_avance(t, res, ros)
+    m = np.isfinite(este) & (r >= 5 * res)
+    m[:2] = m[-2:] = False
+    m[:, :2] = m[:, -2:] = False
+    d = np.degrees(np.arctan2(este, norte) - np.arctan2(gx, gy))
+    err = np.abs((d + 180) % 360 - 180)[m]
+    assert np.median(err) < med_max and np.percentile(err, 95) < p95_max, (np.median(err), np.percentile(err, 95))
+    # velocidad normal al frente: exacta = K(1 − e)/|r̂ − e·û|, con K la velocidad de la cabeza
+    K = np.nanmax(np.where(np.isfinite(t) & (t > 0), r / np.where(t > 0, t, 1), 0)[m])
+    rel = np.abs(rap[m] / (K * (1 - e) / np.hypot(gx, gy)[m]) - 1)
+    assert np.median(rel) < 0.03, np.median(rel)

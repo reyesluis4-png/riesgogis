@@ -12,6 +12,12 @@ Formato: una sección por versión, la más reciente arriba. Mantenga en sincron
 - La hidrología D8 de RiesgoGIS se compara en las pruebas con los algoritmos nativos de QGIS 4.4
   (`native:flowdirection` y `native:upslopeareafromlayer`): mismas direcciones y misma cuenca aportante.
   Integración continua ampliada a QGIS 4.4.
+- Propagación de incendio: nueva capa «Dirección de avance del fuego» (este, norte y velocidad del frente,
+  calculadas del gradiente de la hora de llegada). En QGIS 4.4 o superior se dibuja con flechas
+  (QgsRasterVectorFieldRenderer); en versiones anteriores, como velocidad. Validada contra la solución
+  exacta del modelo: error de dirección mediano de 1,5–2,3° (docs/validacion/avance_fuego.md).
+- La integración continua guarda evidencias por versión de QGIS (resultados, comparaciones hidrológicas e
+  imagen de las flechas) y muestra una tabla resumen en cada ejecución.
 - Proyecto publicado como software libre bajo GPL-3.0-or-later: licencia, encabezados SPDX, aviso de terceros
   (NOTICE.md), guía de colaboración, código de conducta, hoja de ruta y plantillas de GitHub.
 - Batería de pruebas con pytest (61 pruebas, sin red, datos sintéticos) e integración continua con QGIS 3.34
