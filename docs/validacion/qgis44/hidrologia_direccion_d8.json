@@ -1,0 +1,7 @@
+{
+  "prueba": "Dirección de flujo D8: RiesgoGIS (numpy) vs native:flowdirection",
+  "grilla": "70x80 celdas de 30 m",
+  "celdas_comparadas": 5304,
+  "celdas_distintas": 0,
+  "qgis": "4.4.0-Auckland"
+}

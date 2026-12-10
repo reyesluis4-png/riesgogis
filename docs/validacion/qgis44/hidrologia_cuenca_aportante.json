@@ -1,0 +1,8 @@
+{
+  "prueba": "Cuenca aportante D8: RiesgoGIS vs native:upslopeareafromlayer (METHOD=0)",
+  "grilla": "70x80 celdas de 30 m",
+  "celdas_cuenca_qgis": 2754,
+  "celdas_cuenca_riesgogis": 2754,
+  "celdas_distintas_interior": 0,
+  "qgis": "4.4.0-Auckland"
+}

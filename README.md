@@ -62,7 +62,8 @@ Además, las piezas de cálculo se verifican contra soluciones exactas y contra 
 
 - **Dirección de avance del fuego:** error mediano de 1,5–2,3° contra la solución exacta del modelo.
 - **Hidrología D8:** dirección de flujo y cuenca aportante comparadas celda a celda con los algoritmos
-  nativos de QGIS 4.4 en cada ejecución de la integración continua.
+  nativos de QGIS 4.4 en cada ejecución de la integración continua: 0 celdas distintas
+  ([resultado en QGIS 4.4.0](docs/validacion/qgis_44.md)).
 
 Los detalles están en los reportes de validación de cada versión (sección *Releases*).
 

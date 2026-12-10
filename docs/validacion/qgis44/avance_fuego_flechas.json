@@ -1,0 +1,12 @@
+{
+  "prueba": "Dirección de avance del fuego con QgsRasterVectorFieldRenderer (flechas)",
+  "renderer": "vectorfield",
+  "bandas": [
+    1,
+    2
+  ],
+  "pixeles_de_flecha": 1646,
+  "rumbo_medio_grados": 45.0,
+  "rumbo_esperado_grados": 45.0,
+  "qgis": "4.4.0-Auckland"
+}
