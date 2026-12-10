@@ -59,3 +59,21 @@ def evidencia():
             datos.save(ruta)
         return ruta
     return guardar
+
+
+_ESTADO = {}
+
+
+def pytest_sessionfinish(session, exitstatus):
+    _ESTADO["salida"] = int(exitstatus)
+
+
+@pytest.hookimpl(trylast=True)
+def pytest_unconfigure(config):
+    """Algunas versiones de QGIS se caen («Segmentation fault») al destruir sus objetos cuando
+    Python termina, después de que todas las pruebas pasaron. Si se inició QGIS, se termina el
+    proceso directamente con el resultado real de pytest (el informe y el XML ya están escritos)."""
+    if "app" in _APP:
+        sys.stdout.flush()
+        sys.stderr.flush()
+        os._exit(_ESTADO.get("salida", 0))
