@@ -62,6 +62,11 @@ def niveles(arr, nombre_archivo):
 class Multiamenaza(Motor):
     id = "multiamenaza_manzanas"
     titulo = "Resumen multiamenaza por manzana"
+    naturaleza = "agregacion"
+    referencias = [
+        'Marco de Sendai para la Reducción del Riesgo de Desastres 2015–2030 (UNDRR): amenaza, exposición y vulnerabilidad.',
+        'Población por manzana del Censo 2024 (INE). Hereda los supuestos de cada resultado de amenaza que agrega.',
+    ]
     grupo = "Análisis integrado y respuesta"
     descripcion = ("Junta los resultados de tsunami, inundación, aluvión e incendio en cada manzana con su "
                    "población (Censo 2024): nivel de cada amenaza, índice multiamenaza, ranking de manzanas "

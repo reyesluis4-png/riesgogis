@@ -46,6 +46,11 @@ def _conectadas(mascara, semilla):
 class TsunamiCota(Motor):
     id = "tsunami_cota"
     titulo = "Tsunami (cota y distancia a la costa)"
+    naturaleza = "modelo"
+    referencias = [
+        'Criterio de cota y conectividad con el mar («bañera»), sin modelación hidrodinámica: no representa la altura real de las olas ni su llegada.',
+        'La Carta de Inundación por Tsunami del SHOA o la zona de evacuación oficial, cuando se entregan, prevalecen sobre el modelo.',
+    ]
     grupo = "Tsunamis"
     descripcion = ("Primer filtro de exposición a tsunami: terreno bajo la cota de referencia, "
                    "conectado al mar y cerca de la costa. Integra la carta oficial si se entrega.")

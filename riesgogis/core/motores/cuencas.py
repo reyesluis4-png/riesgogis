@@ -89,6 +89,13 @@ def poligono_de(celdas, grilla):
 class CuencasPuntosCriticos(Motor):
     id = "cuencas_puntos"
     titulo = "Cuencas aportantes a puntos críticos"
+    naturaleza = "modelo"
+    referencias = [
+        "O'Callaghan, J.F. y Mark, D.M. (1984). The extraction of drainage networks from digital elevation data. Computer Vision, Graphics, and Image Processing 28: 323–344 (dirección de flujo D8).",
+        'Barnes, R., Lehman, C. y Mulla, D. (2014). Priority-flood: An optimal depression-filling and watershed-labeling algorithm for digital elevation models. Computers & Geosciences 62: 117–127.',
+        'Wilford, D.J. et al. (2004). Landslides 1: 61–66 (índice de Melton y tipo de respuesta de la cuenca).',
+        'Hidrología D8 verificada celda a celda contra los algoritmos nativos de QGIS 4.4 (docs/validacion/qgis_44.md).',
+    ]
     grupo = "Aluviones e inundaciones"
     descripcion = ("Delimita la superficie que drena hacia cada punto crítico (colegios, salud, "
                    "tomas de agua, pasos bajo nivel) y la caracteriza: área, desnivel, índice de "

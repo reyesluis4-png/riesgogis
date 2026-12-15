@@ -47,6 +47,7 @@ procesada por **motores** intercambiables. Cada resultado queda trazado hasta su
 | `titulo` | texto | | nombre legible |
 | `url` | texto | | origen exacto o ruta |
 | `fecha_dato` | ISO 8601 | | fecha de los datos, **no** de descarga |
+| `fecha_acceso` | ISO 8601 | | cuándo RiesgoGIS obtuvo o leyó el dato (automático) |
 | `resolucion_m` | número | | tamaño de celda o escala equivalente |
 | `unidad` | texto | | m, grados, probabilidad, clase… |
 | `licencia` | texto | | |
@@ -62,6 +63,10 @@ procesada por **motores** intercambiables. Cada resultado queda trazado hasta su
   parámetros (JSON), fuentes elegidas (JSON), resumen (JSON) y avisos.
 
 Con estas dos tablas cualquier cifra del reporte puede rastrearse hasta su fuente y repetirse.
+
+* **`trazabilidad.json`** (junto a los resultados): versión de RiesgoGIS y del entorno, naturaleza y
+  referencias del método, parámetros, fuentes, fecha de acceso a cada dato y **huella SHA-256** de cada
+  archivo de entrada y de salida. Ver la regla de oro en `docs/PRINCIPIOS.md` del repositorio.
 
 ## 5. Grilla común
 

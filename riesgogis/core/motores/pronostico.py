@@ -64,6 +64,12 @@ def _tabla_md(filas, columnas):
 class Condiciones72h(Motor):
     id = "condiciones_72h"
     titulo = "Condiciones meteorológicas y de vegetación (pronóstico)"
+    naturaleza = "indice"
+    referencias = [
+        'Pronóstico meteorológico horario de Open-Meteo.',
+        'Regla 30-30-30 (temperatura sobre 30 °C, humedad bajo 30 % y viento sobre 30 km/h) como criterio operativo de condiciones críticas.',
+        'Humedad de la vegetación con el índice NDMI de Sentinel-2.',
+    ]
     grupo = "Incendios forestales"
     descripcion = ("Pronóstico horario del área (lluvia, viento, humedad, temperatura, isoterma 0 °C), "
                    "horas con condiciones críticas de incendio (regla 30-30-30) y humedad actual de "
@@ -162,6 +168,12 @@ class Condiciones72h(Motor):
 class AluvionPronostico(Motor):
     id = "aluvion_pronostico"
     titulo = "Pronóstico de aluvión post-incendio (hora a hora)"
+    naturaleza = "modelo"
+    referencias = [
+        'Staley, D.M. et al. (2017). Geomorphology 278: 149–162 (modelo M1 aplicado a la lluvia pronosticada).',
+        'Pronóstico meteorológico horario de Open-Meteo; la incertidumbre del pronóstico se traslada al resultado.',
+        'Coeficientes del modelo M1 calibrados en el oeste de EE. UU.; su uso en Chile no está calibrado localmente.',
+    ]
     grupo = "Aluviones e inundaciones"
     descripcion = ("Probabilidad de flujo de detritos por quebrada para cada hora del pronóstico "
                    "(modelo M1 USGS con la lluvia pronosticada; la isoterma 0 °C reduce el área que "

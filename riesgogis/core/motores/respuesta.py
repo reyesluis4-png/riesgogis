@@ -63,6 +63,12 @@ def _bases(capa, g):
 class RespuestaEmergencia(Motor):
     id = "respuesta_emergencia"
     titulo = "Tiempo de respuesta de emergencia"
+    naturaleza = "modelo"
+    referencias = [
+        'Dijkstra, E.W. (1959). Numerische Mathematik 1: 269–271 (ruta de menor tiempo).',
+        'Velocidades por tipo de vía de OpenStreetMap declaradas en el código (supuestos, sin calibración con tiempos reales de despacho).',
+        'Ubicación de cuarteles, centros de salud y unidades policiales según OpenStreetMap.',
+    ]
     grupo = "Análisis integrado y respuesta"
     descripcion = ("Minutos que tarda un vehículo desde el cuartel de bomberos, el centro de salud y la unidad "
                    "policial más cercanos hasta cada manzana, por la red de calles. Con un resultado de amenaza, "

@@ -126,6 +126,12 @@ def _a_db(arr):
 class InundacionObservada(Motor):
     id = "inundacion_observada"
     titulo = "Inundación observada con radar (Sentinel-1)"
+    naturaleza = "observacion"
+    referencias = [
+        'Detección de cambios en retrodispersión de radar Sentinel-1 (RTC, Microsoft Planetary Computer) entre una fecha de evento y una de referencia.',
+        'Otsu, N. (1979). A threshold selection method from gray-level histograms. IEEE Transactions on Systems, Man, and Cybernetics 9(1): 62–66 (umbral automático).',
+        'Representa el instante de la pasada del satélite, no el máximo de la inundación.',
+    ]
     grupo = "Aluviones e inundaciones"
     descripcion = ("Mapa del agua presente en el momento de la pasada del radar (de día, de noche y con "
                    "nubes), por comparación con imágenes previas secas de la misma órbita. Compara el "

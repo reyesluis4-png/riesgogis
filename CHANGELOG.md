@@ -5,6 +5,12 @@ Formato: una sección por versión, la más reciente arriba. Mantenga en sincron
 
 ## Sin publicar
 
+- **Regla de oro: todo resultado debe poder justificarse** (docs/PRINCIPIOS.md). Cada ejecución escribe
+  `trazabilidad.json` con versión y entorno, parámetros, fuentes, fecha de acceso a cada dato y huella
+  SHA-256 de entradas y salidas. Los reportes suman las secciones «Método y referencias», «Alcance y uso
+  de este resultado» y «Reproducibilidad». Cada herramienta declara su naturaleza (modelo, simulación,
+  observación, índice o agregación) y su base bibliográfica. Pruebas automáticas verifican que las
+  fuentes declaren fecha y licencia y que los reportes describan sin calificar a terceros.
 - Nueva orden «Cuencas aportantes a puntos críticos» (Aluviones e inundaciones): delimita lo que drena hacia
   cada colegio, centro de salud, cuartel o punto que indique el usuario, con ajuste al cauce cercano, área,
   desnivel, índice de Melton, pendiente media y fracción quemada (con dNBR). Por defecto usa el equipamiento

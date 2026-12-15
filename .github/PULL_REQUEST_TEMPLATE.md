@@ -14,6 +14,7 @@
 
 ## Lista final
 
+- [ ] Cumple la regla de oro ([docs/PRINCIPIOS.md](../docs/PRINCIPIOS.md)): fuentes con fecha y licencia, método con referencias, reportes que describen sin calificar
 - [ ] Commits firmados (`git commit -s`, DCO)
 - [ ] `CHANGELOG.md` actualizado en «Sin publicar» si el cambio es visible
 - [ ] Sin datos con licencia que impida redistribuirlos ni datos personales

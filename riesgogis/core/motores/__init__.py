@@ -14,6 +14,8 @@ class Motor:
     descripcion = ""
     insumos = []          # lista de Insumo
     parametros = []       # lista de Parametro
+    naturaleza = "modelo"  # modelo | simulacion | observacion | indice | agregacion (trazabilidad.NATURALEZAS)
+    referencias = []      # base metodológica citable (obligatoria: regla de oro, docs/PRINCIPIOS.md)
     advertencia = ("Herramienta de screening de susceptibilidad. No reemplaza estudios "
                    "fundados de riesgo ni la cartografía oficial (SHOA, SERNAGEOMIN, SENAPRED, "
                    "DOH, instrumentos de planificación).")

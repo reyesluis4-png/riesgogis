@@ -182,6 +182,12 @@ def _manzanas(capa, g, campo_pob, campos_extra):
 class EvacuacionTsunami(Motor):
     id = "evacuacion_tsunami"
     titulo = "Evacuación peatonal ante tsunami (animación)"
+    naturaleza = "simulacion"
+    referencias = [
+        'Tobler, W. (1993). Three presentations on geographical analysis and modeling. NCGIA Technical Report 93-1 (velocidad de caminata según pendiente).',
+        'Población por manzana del Censo 2024 (INE); zona inundable de la Carta de Inundación por Tsunami del SHOA; red peatonal de OpenStreetMap.',
+        'El avance del agua es ilustrativo, no una modelación hidrodinámica.',
+    ]
     grupo = "Tsunamis"
     descripcion = ("Simula la evacuación a pie de la población de cada manzana que está en la zona "
                    "inundable: red de calles, veredas y escaleras con su pendiente, congestión por "

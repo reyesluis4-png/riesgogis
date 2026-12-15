@@ -124,6 +124,11 @@ def rasterizar_combustible(capa, grilla, carpeta):
 class IncendioInterfaz(Motor):
     id = "incendio_interfaz"
     titulo = "Incendio en interfaz urbano-forestal (CONAF)"
+    naturaleza = "indice"
+    referencias = [
+        'Combustibles según el Catastro de Uso de Suelo y Vegetación de CONAF.',
+        'Factores de pendiente y exposición declarados en el código (criterio experto, sin calibración estadística). No considera viento ni humedad del combustible.',
+    ]
     grupo = "Incendios forestales"
     descripcion = ("Peligro estructural de incendio según combustible (Catastro CONAF), pendiente y "
                    "exposición solar, y elementos expuestos por distancia al combustible peligroso. "

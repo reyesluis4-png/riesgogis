@@ -36,6 +36,7 @@ class Metadato:
     fuente: str = ""                  # organismo / producto (ej. "Copernicus GLO-30")
     url: str = ""                     # origen exacto o ruta local
     fecha_dato: str = ""              # fecha de los datos (ISO 8601), no de descarga
+    fecha_acceso: str = ""            # cuándo RiesgoGIS obtuvo o leyó el dato (automático)
     resolucion_m: float = None        # tamaño de celda o escala equivalente
     unidad: str = ""                  # unidad del valor (m, grados, probabilidad...)
     licencia: str = ""

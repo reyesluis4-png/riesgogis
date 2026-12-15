@@ -117,6 +117,10 @@ class Salida:
         pob = self.ctx.cache.get("poblacion_expuesta")
         if pob and isinstance(resultado.resumen, dict):
             resultado.resumen["poblacion_expuesta"] = {pob["etiquetas"].get(z, z): d for z, d in pob["zonas"].items()}
+        from . import trazabilidad
+        from .motores import MOTORES
+        motor = MOTORES[self.motor]
+        ent = trazabilidad.entorno()
         drv = ogr.GetDriverByName("GPKG")
         ds = drv.Open(self.gpkg, 1) if os.path.exists(self.gpkg) else drv.CreateDataSource(self.gpkg)
         filas = []
@@ -135,7 +139,9 @@ class Salida:
             resolucion_m=str(self.ctx.grilla.res), parametros=json.dumps(params, ensure_ascii=False),
             fuentes=json.dumps(fuentes_txt, ensure_ascii=False),
             resumen=json.dumps(resultado.resumen, ensure_ascii=False),
-            avisos=json.dumps(resultado.avisos, ensure_ascii=False))])
+            avisos=json.dumps(resultado.avisos, ensure_ascii=False),
+            version_riesgogis=ent["riesgogis"], entorno=json.dumps(ent, ensure_ascii=False),
+            naturaleza=motor.naturaleza, referencias=json.dumps(list(motor.referencias), ensure_ascii=False))])
         ds = None
         with open(os.path.join(self.ctx.carpeta, "resumen.json"), "w", encoding="utf-8") as f:
             json.dump(dict(motor=self.motor, aoi=self.ctx.aoi_ll, parametros=params,
@@ -143,8 +149,17 @@ class Salida:
                       ensure_ascii=False, indent=2, default=str)
         ruta_md = os.path.join(self.ctx.carpeta, "reporte.md")
         with open(ruta_md, "w", encoding="utf-8") as f:
-            f.write(resultado.reporte_md + "\n\n" + (tabla_md(pob) + "\n" if pob else "") + self.tabla_fuentes_md())
+            f.write(resultado.reporte_md + "\n\n" + (tabla_md(pob) + "\n" if pob else "") + self.tabla_fuentes_md()
+                    + "\n\n" + trazabilidad.seccion_reporte(motor, ent) + "\n")
         self.archivos["reporte"] = ruta_md
+        entradas = [(n, c.meta.a_dict(), c.ruta) for n, c in self.ctx.capas.items()]
+        salidas = [(c.meta.nombre, c.meta.a_dict(), c.ruta) for c in self.capas
+                   if c.ruta and not c.ruta.startswith(self.gpkg)]
+        salidas += [("resultados.gpkg", dict(fuente="RiesgoGIS"), self.gpkg),
+                    ("reporte.md", dict(fuente="RiesgoGIS"), ruta_md),
+                    ("resumen.json", dict(fuente="RiesgoGIS"), os.path.join(self.ctx.carpeta, "resumen.json"))]
+        self.archivos["trazabilidad"] = trazabilidad.escribir(
+            self.ctx.carpeta, motor, self.ctx.aoi_ll, params, fuentes, entradas, salidas, ent, ahora_iso())
         resultado.capas = self.capas
         resultado.archivos = self.archivos
         return resultado

@@ -102,6 +102,9 @@ class Contexto:
                 return None
             raise
         self.verificar_cancelacion()
+        if not getattr(capa.meta, "fecha_acceso", ""):
+            from .modelo import ahora_iso
+            capa.meta.fecha_acceso = ahora_iso()
         if capa.meta.tipo == "vector" and not capa.ruta:
             self.agregar(capa)          # queda registrada (trazabilidad) aunque esté vacía
             return None

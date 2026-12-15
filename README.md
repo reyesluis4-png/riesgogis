@@ -43,6 +43,14 @@ El manual de uso está en [`riesgogis/README.md`](riesgogis/README.md) y el est�
 2. QGIS → *Complementos → Administrar e instalar complementos → Instalar a partir de ZIP*.
 3. Active *Mostrar complementos experimentales* si QGIS lo pide.
 
+## Regla de oro: cada resultado se puede justificar
+
+Cada ejecución deja registro de qué datos se usaron, de quién, de qué fecha y con qué método, junto
+con las huellas SHA-256 de entradas y salidas (`trazabilidad.json`). Los reportes **describen, no
+califican**: dicen qué ubica el modelo dentro de qué zona y con qué datos, y nunca califican la seguridad
+ni el cumplimiento normativo de una instalación, empresa o institución. Ver
+[docs/PRINCIPIOS.md](docs/PRINCIPIOS.md).
+
 ## Qué tan bien funciona
 
 Los modelos se validan contra eventos reales y los resultados se publican aunque no sean favorables:

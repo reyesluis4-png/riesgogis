@@ -139,6 +139,13 @@ def _min_vecinos(t):
 class PropagacionIncendio(Motor):
     id = "propagacion_incendio"
     titulo = "Propagación de incendio (Kitral, viento horario)"
+    naturaleza = "simulacion"
+    referencias = [
+        'Sistema de combustibles Kitral según la implementación de Fire2a en Cell2Fire-W (Carrasco-Barra et al., FuelModelKitral.cpp, GPL-3.0), reescrita a partir de sus ecuaciones.',
+        'Dijkstra, E.W. (1959). A note on two problems in connexion with graphs. Numerische Mathematik 1: 269–271 (tiempo mínimo de llegada).',
+        'Liston, G.E. y Elder, K. (2006). A meteorological distribution system for high-resolution terrestrial modeling (MicroMet). Journal of Hydrometeorology 7: 217–234 (ajuste opcional del viento al relieve).',
+        'No modela pavesas, fuego de copa ni combate. Validación contra focos FIRMS publicada en el README.',
+    ]
     grupo = "Incendios forestales"
     descripcion = ("Simula hora a hora el avance de un incendio desde un punto de ignición con los "
                    "combustibles Kitral (asignados desde el Catastro de CONAF), la pendiente y el viento, "

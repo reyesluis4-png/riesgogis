@@ -68,6 +68,13 @@ partir de sus `insumos` y `parametros`.
 3. Pruébela sin red: simule la respuesta del servicio con archivos locales o un servidor HTTP local (ver
    `tests/test_gem15.py` y `tests/test_adaptadores.py`).
 
+## Regla de oro
+
+Todo resultado de RiesgoGIS debe poder justificarse ante terceros. Antes de proponer una fuente o una
+herramienta nueva, lea [docs/PRINCIPIOS.md](docs/PRINCIPIOS.md): cada fuente declara fuente, fecha,
+licencia y confianza; cada herramienta declara su naturaleza y sus referencias; y los reportes
+describen sin calificar a terceros. `tests/test_trazabilidad.py` lo verifica.
+
 ## Reglas para las pruebas
 
 - **Sin internet.** Use datos sintéticos o servidores locales. La integración continua corre sin red.

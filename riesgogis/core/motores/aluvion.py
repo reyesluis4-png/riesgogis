@@ -99,6 +99,14 @@ def zona_impacto(p, prep, P, g):
 class AluvionPostIncendio(Motor):
     id = "aluvion_postincendio"
     titulo = "Aluvión post-incendio (USGS M1 + Melton)"
+    naturaleza = "modelo"
+    referencias = [
+        'Staley, D.M. et al. (2017). Prediction of spatially explicit rainfall intensity–duration thresholds for post-fire debris-flow generation in the western United States. Geomorphology 278: 149–162 (modelo M1).',
+        'Key, C.H. y Benson, N.C. (2006). Landscape Assessment: Sampling and analysis methods. USDA Forest Service, RMRS-GTR-164-CD (dNBR).',
+        'Wilford, D.J. et al. (2004). Recognition of debris flow, debris flood and flood hazard through watershed morphometrics. Landslides 1: 61–66 (índice de Melton).',
+        'Nobre, A.D. et al. (2011). Height Above the Nearest Drainage – a hydrologically relevant new terrain model. Journal of Hydrology 404: 13–29 (zona de impacto por HAND).',
+        'Coeficientes del modelo M1 calibrados en el oeste de EE. UU.; su uso en Chile no está calibrado localmente.',
+    ]
     grupo = "Aluviones e inundaciones"
     descripcion = ("Probabilidad de flujo de detritos por quebrada tras un incendio, para "
                    "escenarios de lluvia de 15 minutos, y zona de impacto aguas abajo.")

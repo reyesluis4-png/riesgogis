@@ -24,6 +24,13 @@ CLASES = {1: "Baja", 2: "Media", 3: "Alta", 4: "Oficial"}
 class InundacionHAND(Motor):
     id = "inundacion_hand"
     titulo = "Inundación fluvial (HAND)"
+    naturaleza = "modelo"
+    referencias = [
+        'Rennó, C.D. et al. (2008). HAND, a new terrain descriptor using SRTM-DEM. Remote Sensing of Environment 112: 3469–3481.',
+        'Nobre, A.D. et al. (2011). Journal of Hydrology 404: 13–29.',
+        "O'Callaghan y Mark (1984) para la red D8; Barnes et al. (2014) para el relleno de depresiones.",
+        'La zona inundable oficial, cuando se entrega, prevalece sobre el modelo.',
+    ]
     grupo = "Aluviones e inundaciones"
     descripcion = ("Susceptibilidad a desborde de ríos y esteros según la altura del terreno "
                    "sobre el cauce al que drena. Integra la zona inundable oficial si se entrega.")
