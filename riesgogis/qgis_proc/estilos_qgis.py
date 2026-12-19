@@ -314,6 +314,26 @@ def estilizar_capa(layer, nombre, motor):
         else:
             s = QgsLineSymbol.createSimple({"color": "#2563eb", "width": "0.4"})
             layer.setRenderer(QgsSingleSymbolRenderer(s))
+    elif nombre.startswith("senapred_"):
+        from qgis.core import QgsFillSymbol
+        relleno = {"senapred_evacuacion": "251,146,60", "senapred_peligro_volcanico": "220,38,38",
+                   "senapred_recurrencia_incendios": "234,88,12"}
+        if nombre in relleno:
+            c = relleno[nombre]
+            layer.setRenderer(QgsSingleSymbolRenderer(QgsFillSymbol.createSimple(
+                {"color": c + ",50", "outline_color": c + ",255", "outline_width": "0.4"})))
+        else:
+            punto = {"senapred_puntos_encuentro": ("#16a34a", "circle"), "senapred_volcanes": ("#7f1d1d", "triangle")}
+            col, forma = punto.get(nombre, ("#1d4ed8", "circle"))
+            layer.setRenderer(QgsSingleSymbolRenderer(QgsMarkerSymbol.createSimple(
+                {"name": forma, "color": col, "outline_color": "#ffffff", "size": "3.2"})))
+    elif nombre == "exposicion_oficial":
+        cats = [QgsRendererCategory(v, QgsMarkerSymbol.createSimple(
+            {"name": "circle", "color": c, "outline_color": "#ffffff", "size": "3"}), etq)
+            for v, c, etq in (("Dentro", "#dc2626", "Dentro del área de evacuación por tsunami"),
+                              ("Fuera", "#2563eb", "Fuera del área de evacuación"),
+                              (None, "#78716c", "Sin información de tsunami"))]
+        layer.setRenderer(QgsCategorizedSymbolRenderer("tsunami_evacuacion", cats))
     elif nombre == "cuencas_aportantes":
         from qgis.core import QgsFillSymbol
         cats = []

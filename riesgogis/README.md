@@ -15,7 +15,7 @@ Base del producto construida a partir del piloto de aluvión Viña del Mar / Qui
 | Incendios forestales | Interfaz urbano-forestal (CONAF) · Propagación de incendio (Kitral, viento horario) · Condiciones meteorológicas y vegetación (pronóstico) |
 | Tsunamis | Susceptibilidad (cota y distancia a la costa) · Evacuación peatonal (animación) |
 | Aluviones e inundaciones | Aluvión post-incendio (USGS M1 + Melton) · Pronóstico de aluvión (hora a hora) · Inundación fluvial (HAND) · Cuencas aportantes a puntos críticos · Inundación observada con radar (Sentinel-1) |
-| Análisis integrado y respuesta | Resumen multiamenaza por manzana · Tiempo de respuesta de emergencia |
+| Análisis integrado y respuesta | Resumen multiamenaza por manzana · Tiempo de respuesta de emergencia · Información oficial SENAPRED por elemento expuesto |
 | (utilidades) | Separar capas de un GeoPackage · Estándar de datos y ayuda · Acerca de RiesgoGIS |
 
 Los iconos son SVG de 24×24 en `icons/`; la tabla de módulos, etiquetas e iconos está en `interfaz.py`.
@@ -70,6 +70,7 @@ viviendas y personas con dificultad para moverse en cada zona de amenaza (capa `
 |---|---|
 | Resumen multiamenaza por manzana | Junta los resultados de tsunami, inundación, aluvión e incendio en cada manzana: nivel 0–3 por amenaza, índice (suma), ranking de manzanas prioritarias (índice × personas) y ficha comunal con población por amenaza |
 | Tiempo de respuesta de emergencia | Minutos en vehículo desde el cuartel de bomberos, centro de salud y unidad policial más cercanos a cada manzana (red OSM, velocidad por tipo de vía y pendiente); isocronas de bomberos y manzanas expuestas «lejos de ayuda» |
+| Información oficial SENAPRED por elemento expuesto | Para cada colegio, centro de salud u otro punto: área de evacuación por tsunami y punto de encuentro más cercano, peligro volcánico, volcán activo más cercano y recurrencia de incendios, reproducidos tal como los publica SENAPRED (sin modelar) |
 
 ### Evacuación (grupo «Costeras»)
 | Algoritmo | Qué hace |

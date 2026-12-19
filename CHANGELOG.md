@@ -5,6 +5,14 @@ Formato: una sección por versión, la más reciente arriba. Mantenga en sincron
 
 ## Sin publicar
 
+- Nuevas fuentes oficiales de SENAPRED (Visor Chile Preparado, servicios ArcGIS públicos 2024): área de
+  evacuación y puntos de encuentro por tsunami, peligro volcánico, volcanes activos y recurrencia de
+  incendios forestales. Se registran como oficiales, con confianza media y la salvedad de SENAPRED de que
+  su despliegue es referencial. Servicios identificados gracias al proyecto chile-3d de Ian Arias (GeoIAN).
+- Nueva orden «Información oficial SENAPRED por elemento expuesto»: para cada colegio, centro de salud u
+  otro punto, reproduce sin modelar la información oficial (evacuación por tsunami, distancia en línea recta
+  al punto de encuentro, peligro volcánico, volcán más cercano, recurrencia de incendios). Si un servicio no
+  responde, sigue y avisa que la falta de datos no significa falta de amenaza.
 - **Regla de oro: todo resultado debe poder justificarse** (docs/PRINCIPIOS.md). Cada ejecución escribe
   `trazabilidad.json` con versión y entorno, parámetros, fuentes, fecha de acceso a cada dato y huella
   SHA-256 de entradas y salidas. Los reportes suman las secciones «Método y referencias», «Alcance y uso

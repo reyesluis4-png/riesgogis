@@ -97,3 +97,35 @@ def test_cuencas_puntos_criticos(proyecto, tmp_path):
     assert "Cuencas aportantes a puntos críticos" in nombres, nombres
     capa = next(c for c in proyecto.mapLayers().values() if c.name() == "Cuencas aportantes a puntos críticos")
     assert capa.renderer().classAttribute() == "clase_melton"
+
+
+def test_oficial_senapred(proyecto, tmp_path):
+    import threading
+    from http.server import ThreadingHTTPServer
+    from qgis.core import QgsApplication
+    from test_oficial import AOI_O, H, _puntos
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{srv.server_port}/arcgis/rest/services"
+    _puntos(tmp_path)
+    alg = QgsApplication.processingRegistry().createAlgorithmById("riesgogis:oficial_senapred")
+    assert alg is not None
+    ctx, fb = _contexto(proyecto)
+    from riesgogis.core.adaptadores import arcgis
+    viejo = arcgis.URL_SENAPRED
+    try:
+        for clave in arcgis.SENAPRED:                 # apunta las fuentes al servidor de prueba
+            getattr(arcgis, clave).__defaults__ = (base, 0)
+        res, ok = alg.run({"EXTENT": f"{AOI_O[0]},{AOI_O[2]},{AOI_O[1]},{AOI_O[3]} [EPSG:4326]",
+                           "IN_puntos": str(tmp_path / "puntos.gpkg|layername=puntos"), "RES": 30,
+                           "OUTPUT": str(tmp_path / "of")}, ctx, fb)
+    finally:
+        for clave in arcgis.SENAPRED:
+            getattr(arcgis, clave).__defaults__ = (viejo, 0)
+        srv.shutdown()
+    assert ok and json.loads(res["RESUMEN"])["dentro_evacuacion_tsunami"] == 1
+    nombres = _cargar(alg, ctx, fb, res)
+    assert "Elementos expuestos con información oficial SENAPRED" in nombres, nombres
+    capa = next(c for c in proyecto.mapLayers().values()
+                if c.name() == "Elementos expuestos con información oficial SENAPRED")
+    assert capa.renderer().classAttribute() == "tsunami_evacuacion"

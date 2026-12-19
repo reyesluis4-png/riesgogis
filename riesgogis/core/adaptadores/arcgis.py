@@ -12,6 +12,7 @@
 Las consultas se hacen por extensión del área (envelope WGS84) y por lotes de objectIds,
 así funcionan aunque el servicio no soporte paginación. Se pide GeoJSON y, si el servidor
 no lo soporta, Esri JSON (OGR lee ambos)."""
+import math
 import os
 import tempfile
 import unicodedata
@@ -309,3 +310,54 @@ def conaf_usos(ctx, nombre, insumo, url=URL_CONAF_USOS, capa=None, **opciones):
     op = {"fuente": "CONAF – Catastro de los Recursos Vegetacionales (IDE Minagri / CIREN)",
           "oficial": True, "confianza": "alta", "categoria": "vulnerabilidad", **opciones}
     return arcgis_rest(ctx, nombre, insumo, f"{url}/{capa}", **op)
+
+
+# --------------------------------------------------------------------- SENAPRED
+# Servicios ArcGIS públicos del Visor Chile Preparado (SENAPRED, 2024). SENAPRED advierte que
+# el despliegue es referencial: se registra como oficial, con confianza media y esa salvedad.
+URL_SENAPRED = "https://services5.arcgis.com/i7S5PSnIJAUcWvSE/arcgis/rest/services"
+SENAPRED = {
+    "senapred_tsunami_evacuacion": ("Amenaza_por_Tsunami_2024/FeatureServer/3",
+                                    "Área de evacuación por tsunami (SENAPRED)", "amenaza"),
+    "senapred_puntos_encuentro": ("Amenaza_por_Tsunami_2024/FeatureServer/0",
+                                  "Puntos de encuentro por tsunami (SENAPRED)", "base"),
+    "senapred_peligro_volcanico": ("AMENAZA_VOLC%C3%81NICA_2024/FeatureServer/2",
+                                   "Peligro volcánico (SENAPRED)", "amenaza"),
+    "senapred_volcanes": ("AMENAZA_VOLC%C3%81NICA_2024/FeatureServer/3",
+                          "Volcanes activos (SENAPRED)", "amenaza"),
+    "senapred_recurrencia_incendios": ("Amenaza_por_Incendio_Forestal_2024/FeatureServer/0",
+                                       "Recurrencia de incendios forestales (SENAPRED)", "amenaza"),
+}
+NOTA_SENAPRED = ("Información oficial de SENAPRED publicada en el Visor Chile Preparado (servicios ArcGIS "
+                 "públicos, 2024). SENAPRED indica que su despliegue es referencial y puede contener "
+                 "diferencias con el fenómeno representado; se reproduce sin modificar sus atributos.")
+
+
+def _senapred(clave):
+    ruta_srv, titulo, categoria = SENAPRED[clave]
+
+    def fn(ctx, nombre, insumo, base=URL_SENAPRED, margen_km=0, **opciones):
+        """`margen_km`: busca también alrededor del área (volcanes, puntos de encuentro cercanos)."""
+        url = f"{base.rstrip('/')}/{ruta_srv}"
+        ruta = os.path.join(ctx.carpeta_insumos, f"{nombre}.gpkg")
+        if os.path.exists(ruta):
+            os.remove(ruta)
+        w, s, e, n_ = ctx.aoi_ll
+        dlat = float(margen_km) / 111.2
+        dlon = dlat / max(math.cos(math.radians((s + n_) / 2)), 0.2)
+        aoi = (w - dlon, s - dlat, e + dlon, n_ + dlat)
+        n = consultar_capa(url, aoi, ruta, nombre, log=ctx.log, cancelado=ctx.cancelado)
+        ctx.log(f"  {n} entidades de «{titulo}»")
+        meta = _meta_oficial(nombre, insumo, titulo, "SENAPRED – Visor Chile Preparado", url,
+                             {"fecha_dato": "2024", "confianza": "media",
+                              "licencia": "Información pública de SENAPRED (sin licencia explícita; citar la fuente)",
+                              "descripcion": NOTA_SENAPRED, **opciones}, categoria)
+        if n == 0:
+            return Capa(meta, ruta=None)
+        return Capa(meta, ruta=ruta, capa=nombre)
+    fn.__name__ = clave
+    return adaptador(clave, "vector", f"SENAPRED – {titulo.split(' (')[0].lower()}", remoto=True)(fn)
+
+
+for _clave in SENAPRED:
+    globals()[_clave] = _senapred(_clave)

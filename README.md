@@ -28,7 +28,7 @@ hay para responder. Cada resultado deja trazadas sus fuentes, fechas, licencias 
 | Incendios forestales | Interfaz urbano-forestal (catastro CONAF) · Propagación Kitral con viento hora a hora, reinicio desde focos NASA FIRMS y conjunto de 10 simulaciones · Condiciones meteorológicas y de vegetación |
 | Tsunamis | Susceptibilidad por cota y distancia a la costa (contrastada con la carta SHOA) · Evacuación peatonal animada |
 | Aluviones e inundaciones | Aluvión post-incendio (USGS M1 + Melton) · Pronóstico hora a hora · Inundación fluvial (HAND) · Cuencas aportantes a puntos críticos · Inundación observada con radar Sentinel-1 |
-| Análisis integrado y respuesta | Resumen multiamenaza por manzana (Censo 2024) · Tiempo de respuesta de bomberos, salud y policía |
+| Análisis integrado y respuesta | Resumen multiamenaza por manzana (Censo 2024) · Tiempo de respuesta de bomberos, salud y policía · Información oficial SENAPRED por elemento expuesto |
 
 Fuentes por defecto: Copernicus DEM, GEM-15 (Google), Sentinel-1/2, Open-Meteo, NASA FIRMS,
 OpenStreetMap, huellas de edificios de Microsoft, CONAF (IDE Minagri), SHOA (BCN), SERNAGEOMIN e INE.

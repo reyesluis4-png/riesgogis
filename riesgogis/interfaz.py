@@ -29,6 +29,7 @@ MODULOS = [
     ("Análisis integrado y respuesta", "resumen_multiamenaza.svg", [
         ("multiamenaza_manzanas", "resumen_multiamenaza.svg", "Resumen multiamenaza por manzana"),
         ("respuesta_emergencia", "tiempo_emergencia.svg", "Tiempo de respuesta de emergencia"),
+        ("oficial_senapred", "oficial_senapred.svg", "Información oficial SENAPRED por elemento expuesto"),
     ]),
 ]
 ICONO_PLUGIN = "riesgogis.svg"
