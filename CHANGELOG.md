@@ -12,7 +12,10 @@ Formato: una sección por versión, la más reciente arriba. Mantenga en sincron
 - Nueva orden «Información oficial SENAPRED por elemento expuesto»: para cada colegio, centro de salud u
   otro punto, reproduce sin modelar la información oficial (evacuación por tsunami, distancia en línea recta
   al punto de encuentro, peligro volcánico, volcán más cercano, recurrencia de incendios). Si un servicio no
-  responde, sigue y avisa que la falta de datos no significa falta de amenaza.
+  responde, sigue y avisa que la falta de datos no significa falta de amenaza. Probada contra los servicios
+  reales en Viña del Mar (181 elementos, 50 s). El reporte informa el estado de cada capa consultada y separa
+  «SENAPRED no registra zonas aquí» de «el servicio no respondió»; ninguna celda queda vacía. Los puntos de
+  encuentro se identifican por su código SENAPRED (campo `name`), porque `nombre_pe` viene vacío.
 - **Regla de oro: todo resultado debe poder justificarse** (docs/PRINCIPIOS.md). Cada ejecución escribe
   `trazabilidad.json` con versión y entorno, parámetros, fuentes, fecha de acceso a cada dato y huella
   SHA-256 de entradas y salidas. Los reportes suman las secciones «Método y referencias», «Alcance y uso

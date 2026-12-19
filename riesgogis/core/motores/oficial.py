@@ -62,6 +62,26 @@ def campo(attrs, *nombres):
     return ""
 
 
+FUERA = "Fuera de zonas clasificadas por SENAPRED"
+SIN_RESPUESTA = "Sin dato (servicio de SENAPRED sin respuesta)"
+ESTADOS = {"datos": "respondió con entidades en el área", "vacia": "respondió sin entidades en el área",
+           "fallo": "no respondió", "omitida": "no solicitada"}
+NOMBRES_CAPA = {"evacuacion": "Área de evacuación por tsunami", "puntos_encuentro": "Puntos de encuentro por tsunami",
+                "peligro_volcanico": "Peligro volcánico", "volcanes": "Volcanes activos",
+                "recurrencia_incendios": "Recurrencia de incendios forestales"}
+
+
+def estado_capa(ctx, nombre, capa):
+    """Distingue «SENAPRED no registra nada aquí» de «el servicio no respondió»: no es lo mismo."""
+    if capa is not None:
+        return "datos"
+    if nombre in getattr(ctx, "capas_fallidas", set()):
+        return "fallo"
+    if nombre in ctx.capas:
+        return "vacia"
+    return "omitida"
+
+
 def cercano(p, entidades, max_m):
     """(distancia, atributos) de la entidad más cercana a `p` dentro de `max_m`, o (None, {})."""
     mejor, attrs = None, {}
@@ -120,8 +140,11 @@ class InformacionOficialSenapred(Motor):
         capas = {k: ctx.obtener_opcional(k) for k in
                  ("evacuacion", "puntos_encuentro", "peligro_volcanico", "volcanes", "recurrencia_incendios")}
         ent = {k: leer_capa(c, g.epsg) for k, c in capas.items()}
+        estado = {k: estado_capa(ctx, k, c) for k, c in capas.items()}
+        consultada = {k: estado[k] in ("datos", "vacia") for k in capas}   # SENAPRED respondió
         ctx.progreso(60)
         disponibles = [k for k, c in capas.items() if c is not None]
+        hay_nombre_pe = any(campo(a, "nombre_pe") for _, a in ent["puntos_encuentro"])
         regs = []
         for k, pto in enumerate(puntos):
             ctx.verificar_cancelacion()
@@ -130,29 +153,38 @@ class InformacionOficialSenapred(Motor):
             r = dict(nombre=str(pto.get("nombre") or ""),
                      tipo=TIPOS_OSM.get(str(pto.get("subtipo") or pto.get("tipo") or ""),
                                         str(pto.get("subtipo") or pto.get("tipo") or "")))
-            if capas["evacuacion"] is not None:
+            if estado["evacuacion"] != "omitida":
                 dentro = [a for gg, a in ent["evacuacion"] if gg.Intersects(p)]
-                r["tsunami_evacuacion"] = "Dentro" if dentro else "Fuera"
-                r["tsunami_sector"] = campo(dentro[0], "sector", "nombre", "comuna") if dentro else ""
-            if capas["puntos_encuentro"] is not None:
+                r["tsunami_evacuacion"] = (SIN_RESPUESTA if not consultada["evacuacion"]
+                                           else "Dentro" if dentro else "Fuera")
+                r["tsunami_comuna"] = campo(dentro[0], "nom_com", "comuna", "sector") if dentro else ""
+            if estado["puntos_encuentro"] != "omitida":
                 d, a = cercano(p, ent["puntos_encuentro"], P["radio_pe_m"])
                 r["pe_distancia_m"] = None if d is None else round(d)
-                r["pe_nombre"] = campo(a, "sector", "nombre", "nom_com")
-            if capas["peligro_volcanico"] is not None:
+                r["pe_codigo"] = (campo(a, "name", "codigo", "cod_pe") if d is not None
+                                  else SIN_RESPUESTA if not consultada["puntos_encuentro"]
+                                  else f"Ninguno a menos de {P['radio_pe_m'] / 1000:g} km")
+                if hay_nombre_pe:
+                    r["pe_nombre"] = campo(a, "nombre_pe")
+            if estado["peligro_volcanico"] != "omitida":
                 clases = [campo(a, "peligro", "categoria", "grado") for gg, a in ent["peligro_volcanico"]
                           if gg.Intersects(p)]
                 clases = [c for c in clases if c]
-                r["peligro_volcanico"] = max(clases, key=lambda c: RANGO.get(c.lower(), 0)) if clases else ""
-            if capas["volcanes"] is not None:
+                r["peligro_volcanico"] = (SIN_RESPUESTA if not consultada["peligro_volcanico"] else
+                                          max(clases, key=lambda c: RANGO.get(c.lower(), 0)) if clases else FUERA)
+            if estado["volcanes"] != "omitida":
                 d, a = cercano(p, ent["volcanes"], P["radio_volcan_km"] * 1000)
-                r["volcan_cercano"] = campo(a, "volcan", "nombre")
+                r["volcan_cercano"] = (campo(a, "volcan", "nombre") if d is not None
+                                       else SIN_RESPUESTA if not consultada["volcanes"]
+                                       else f"Ninguno a menos de {P['radio_volcan_km']:g} km")
                 r["volcan_distancia_km"] = None if d is None else round(d / 1000, 1)
                 r["volcan_categoria"] = campo(a, "categoria", "ranking", "peligrosidad")
-            if capas["recurrencia_incendios"] is not None:
+            if estado["recurrencia_incendios"] != "omitida":
                 clases = [campo(a, "recurrencia", "clase", "categoria") for gg, a in ent["recurrencia_incendios"]
                           if gg.Intersects(p)]
                 clases = [c for c in clases if c]
-                r["recurrencia_incendios"] = max(clases, key=lambda c: RANGO.get(c.lower(), 0)) if clases else ""
+                r["recurrencia_incendios"] = (SIN_RESPUESTA if not consultada["recurrencia_incendios"] else
+                                              max(clases, key=lambda c: RANGO.get(c.lower(), 0)) if clases else FUERA)
             r["geometria"] = p
             regs.append(r)
             ctx.progreso(60 + 35 * (k + 1) / max(len(puntos), 1))
@@ -171,41 +203,50 @@ class InformacionOficialSenapred(Motor):
             d = {}
             for r in regs:
                 v = r.get(campo_) or ""
-                if v:
+                if v and v not in (FUERA, SIN_RESPUESTA):
                     d[v] = d.get(v, 0) + 1
             return d
         pe = [r["pe_distancia_m"] for r in regs if r.get("tsunami_evacuacion") == "Dentro"
               and r.get("pe_distancia_m") is not None]
         resumen = dict(elementos=len(regs), capas_oficiales=disponibles,
-                       dentro_evacuacion_tsunami=n_ev if capas["evacuacion"] is not None else None,
+                       estado_capas={k: ESTADOS[v] for k, v in estado.items()},
+                       dentro_evacuacion_tsunami=n_ev if consultada["evacuacion"] else None,
                        peligro_volcanico=conteo("peligro_volcanico"),
                        recurrencia_incendios=conteo("recurrencia_incendios"),
                        pe_distancia_mediana_m=round(float(np.median(pe))) if pe else None)
         avisos = []
         if fuera:
             avisos.append(f"{fuera} elemento(s) fuera del área de análisis se omitieron.")
-        faltan = [k for k, c in capas.items() if c is None]
-        if faltan:
-            avisos.append("Sin información oficial disponible en el área (o servicio sin respuesta) para: "
-                          + ", ".join(faltan) + ". La ausencia de datos no significa ausencia de amenaza.")
+        vacias = [NOMBRES_CAPA[k] for k, v in estado.items() if v == "vacia"]
+        fallos = [NOMBRES_CAPA[k] for k, v in estado.items() if v == "fallo"]
+        if vacias:
+            avisos.append("SENAPRED respondió sin entidades en el área para: " + ", ".join(vacias)
+                          + ". Significa que su cartografía no registra esas zonas aquí.")
+        if fallos:
+            avisos.append("El servicio de SENAPRED no respondió para: " + ", ".join(fallos)
+                          + ". Esos campos quedan «sin dato»: la ausencia de datos no significa ausencia de amenaza.")
         res = Resultado(self.id, resumen=resumen, avisos=avisos)
         L = [f"# {self.titulo}", "",
              "Información reproducida de SENAPRED (Visor Chile Preparado, 2024), sin modelación de RiesgoGIS.", "",
-             f"- Elementos analizados: {len(regs)}"]
-        if capas["evacuacion"] is not None:
+             f"- Elementos analizados: {len(regs)}", "",
+             "| Capa oficial consultada | Estado | Entidades |", "|---|---|---|"]
+        L += [f"| {NOMBRES_CAPA[k]} | {ESTADOS[estado[k]]} | {len(ent[k])} |" for k in capas]
+        L += [""]
+        if consultada["evacuacion"]:
             L.append(f"- Dentro del área de evacuación por tsunami: {n_ev}"
                      + (f"; distancia mediana en línea recta al punto de encuentro: {resumen['pe_distancia_mediana_m']} m"
                         if pe else ""))
         for etiqueta, clave in (("Peligro volcánico", "peligro_volcanico"),
                                 ("Recurrencia de incendios forestales", "recurrencia_incendios")):
-            if capas[clave if clave != "recurrencia_incendios" else "recurrencia_incendios"] is not None:
+            if consultada[clave]:
                 d = resumen[clave]
                 L.append(f"- {etiqueta}: " + (", ".join(f"{k} {v}" for k, v in
                          sorted(d.items(), key=lambda kv: -RANGO.get(kv[0].lower(), 0))) or "ningún elemento en zona clasificada"))
-        cols = [c for c in ("tsunami_evacuacion", "pe_distancia_m", "peligro_volcanico", "recurrencia_incendios")
-                if any(c in r for r in regs)]
+        cols = [c for c in ("tsunami_evacuacion", "pe_codigo", "pe_distancia_m", "peligro_volcanico",
+                            "recurrencia_incendios") if any(c in r for r in regs)]
         if regs and cols:
-            enc = {"tsunami_evacuacion": "Evacuación tsunami", "pe_distancia_m": "Punto de encuentro (m)",
+            enc = {"tsunami_evacuacion": "Evacuación tsunami", "pe_codigo": "Punto de encuentro (código SENAPRED)",
+                   "pe_distancia_m": "Distancia en línea recta (m)",
                    "peligro_volcanico": "Peligro volcánico", "recurrencia_incendios": "Recurrencia incendios"}
             L += ["", "| Elemento | Tipo | " + " | ".join(enc[c] for c in cols) + " |",
                   "|---|---|" + "---|" * len(cols)]

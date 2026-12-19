@@ -24,13 +24,14 @@ def _pt(x, y):
 
 
 CAPAS = {   # servicio/capa -> [(geometría, atributos)]
-    "Amenaza_por_Tsunami_2024/3": [(_poli(-71.51, -33.07, -71.45, -33.045), {"sector": "Sector Costa", "comuna": "Viña del Mar"})],
-    "Amenaza_por_Tsunami_2024/0": [(_pt(-71.48, -33.040), {"sector": "PE Plaza"}),
-                                   (_pt(-71.30, -32.90), {"sector": "PE lejano"})],
+    # estructura real del servicio (dic. 2026): código en `name`, `nombre_pe` vacío, `sector` = comuna
+    "Amenaza_por_Tsunami_2024/3": [(_poli(-71.51, -33.07, -71.45, -33.045), {"nom_com": "Viña del Mar", "sector": "Viña del Mar"})],
+    "Amenaza_por_Tsunami_2024/0": [(_pt(-71.48, -33.040), {"name": "05109PE021", "nombre_pe": None, "sector": "Viña del Mar", "tipo": "PE"}),
+                                   (_pt(-71.30, -32.90), {"name": "05109PE099", "nombre_pe": None, "sector": "Viña del Mar", "tipo": "PE"})],
     "AMENAZA_VOLCÁNICA_2024/2": [(_poli(-71.47, -33.07, -71.45, -33.01), {"peligro": "Alto"}),
                                  (_poli(-71.51, -33.07, -71.45, -33.01), {"peligro": "Bajo"})],
     "AMENAZA_VOLCÁNICA_2024/3": [(_pt(-71.30, -33.00), {"volcan": "Volcán de Prueba", "categoria": "1"})],
-    "Amenaza_por_Incendio_Forestal_2024/0": [(_poli(-71.51, -33.07, -71.45, -33.01), {"recurrencia": "Media"})],
+    "Amenaza_por_Incendio_Forestal_2024/0": [(_poli(-71.51, -33.07, -71.475, -33.01), {"recurrencia": "Media"})],
 }
 
 
@@ -113,14 +114,17 @@ def test_oficial_senapred(tmp_path, servidor):
                  params={"radio_volcan_km": 60})
     s = r.resumen
     assert s["elementos"] == 2 and s["dentro_evacuacion_tsunami"] == 1, s
-    assert s["peligro_volcanico"] == {"Bajo": 1, "Alto": 1} and s["recurrencia_incendios"] == {"Media": 2}
+    assert s["peligro_volcanico"] == {"Bajo": 1, "Alto": 1} and s["recurrencia_incendios"] == {"Media": 1}
+    assert set(s["estado_capas"].values()) == {"respondió con entidades en el área"}
     ds = ogr.Open(f"{tmp_path}/r/resultados.gpkg")
     e = {f["nombre"]: f for f in ds.GetLayerByName("exposicion_oficial")}
     a, b = e["Escuela Costa"], e["Posta Alta"]
-    assert a["tipo"] == "colegio" and a["tsunami_evacuacion"] == "Dentro" and a["tsunami_sector"] == "Sector Costa"
-    assert a["pe_nombre"] == "PE Plaza" and 1800 < a["pe_distancia_m"] < 2050      # ~1,9 km en línea recta
+    assert a["tipo"] == "colegio" and a["tsunami_evacuacion"] == "Dentro" and a["tsunami_comuna"] == "Viña del Mar"
+    assert a["pe_codigo"] == "05109PE021" and 1800 < a["pe_distancia_m"] < 2050    # ~1,9 km en línea recta
+    assert a.GetFieldIndex("pe_nombre") < 0                     # nombre_pe viene vacío: no se crea la columna
     assert a["peligro_volcanico"] == "Bajo" and a["recurrencia_incendios"] == "Media"
     assert b["tsunami_evacuacion"] == "Fuera" and b["peligro_volcanico"] == "Alto"   # se informa la clase mayor
+    assert b["recurrencia_incendios"] == "Fuera de zonas clasificadas por SENAPRED"  # nunca una celda vacía
     assert b["volcan_cercano"] == "Volcán de Prueba" and 15 < b["volcan_distancia_km"] < 17
     capas = {ds.GetLayer(i).GetName() for i in range(ds.GetLayerCount())}
     assert {"senapred_evacuacion", "senapred_puntos_encuentro", "senapred_peligro_volcanico",
@@ -132,6 +136,24 @@ def test_oficial_senapred(tmp_path, servidor):
     assert ev["fecha_dato"] == "2024" and "Amenaza_por_Tsunami_2024/FeatureServer/3" in ev["url"]
     rep = open(f"{tmp_path}/r/reporte.md", encoding="utf-8").read()
     assert "sin modelación de RiesgoGIS" in rep and "Escuela Costa" in rep and "referencial" in rep
+    assert "| Volcanes activos | respondió con entidades en el área | 1 |" in rep
+
+
+def test_sin_entidades_no_es_falta_de_respuesta(tmp_path, servidor):
+    """Si SENAPRED responde sin volcanes en el radio, se dice eso; no «sin dato»."""
+    _puntos(tmp_path)
+    fuentes = {"puntos": {"adaptador": "vector_local", "ruta": f"{tmp_path}/puntos.gpkg", "capa": "puntos"},
+               "volcanes": {"adaptador": "senapred_volcanes", "base": servidor, "margen_km": 1}}
+    for ins in ("evacuacion", "puntos_encuentro", "peligro_volcanico", "recurrencia_incendios"):
+        fuentes[ins] = "ninguna"
+    r = ejecutar("oficial_senapred", AOI_O, f"{tmp_path}/r", res=30, log=lambda m: None, fuentes=fuentes)
+    assert r.resumen["estado_capas"]["volcanes"] == "respondió sin entidades en el área"
+    assert r.resumen["estado_capas"]["evacuacion"] == "no solicitada"
+    assert any("SENAPRED respondió sin entidades" in a and "Volcanes activos" in a for a in r.avisos)
+    assert not any("no respondió" in a for a in r.avisos)
+    ds = ogr.Open(f"{tmp_path}/r/resultados.gpkg")
+    f = ds.GetLayerByName("exposicion_oficial").GetNextFeature()
+    assert f["volcan_cercano"] == "Ninguno a menos de 60 km" and f.GetFieldIndex("tsunami_evacuacion") < 0
 
 
 def test_servicio_caido_no_detiene(tmp_path):
@@ -143,4 +165,8 @@ def test_servicio_caido_no_detiene(tmp_path):
     fuentes["evacuacion"] = {"adaptador": "senapred_tsunami_evacuacion", "base": "http://127.0.0.1:9/nada"}
     r = ejecutar("oficial_senapred", AOI_O, f"{tmp_path}/r", res=30, log=lambda m: None, fuentes=fuentes)
     assert r.resumen["elementos"] == 2 and r.resumen["capas_oficiales"] == []
-    assert any("no significa ausencia de amenaza" in a for a in r.avisos)
+    assert r.resumen["estado_capas"]["evacuacion"] == "no respondió"
+    assert any("no respondió" in a and "no significa ausencia de amenaza" in a for a in r.avisos)
+    ds = ogr.Open(f"{tmp_path}/r/resultados.gpkg")
+    f = ds.GetLayerByName("exposicion_oficial").GetNextFeature()
+    assert f["tsunami_evacuacion"] == "Sin dato (servicio de SENAPRED sin respuesta)"
